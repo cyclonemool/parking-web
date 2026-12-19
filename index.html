@@ -1251,7 +1251,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 23:13';
+var BUILD='12-19 23:19';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1531,11 +1531,14 @@ var sg=el('div','seg');for(var k=0;k<4;k++)sg.append(el('i',k<=step?'on':''));hd
 var c=el('div','form'),er=el('p','msg err');
 if(step===0){
 var pl=el('div','plist'),af=field('건물 주소 또는 이름','text',D.addr,'예: ○○빌라',function(v){D.addr=v;drawPlaces();}),ai=af.querySelector('input');
-function drawPlaces(){pl.textContent='';var q=D.addr.trim().toLowerCase(),m=S.places.filter(function(x){return!q||x.name.toLowerCase().indexOf(q)>=0;}).slice(0,5);
+var srvQ='',srvR=null,srvT=null;
+function srvFind(){var q=D.addr.trim();clearTimeout(srvT);if(q.length<2||devOn()){srvR=null;srvQ='';return;}if(q===srvQ)return;srvT=setTimeout(function(){sbRpcT('building_search',{p_q:q}).then(function(r){if(scr!=='reg'||step!==0||D.addr.trim()!==q)return;srvQ=q;srvR=(r||[]).map(function(x){return{name:x.addr,n:x.members||0,mode:x.mode||'open',srv:true};});drawPlaces(true);},function(){});},350);}
+function drawPlaces(noFetch){pl.textContent='';var q=D.addr.trim().toLowerCase(),loc=S.places.filter(function(x){return x.name.indexOf('(예시)')<0&&(!q||x.name.toLowerCase().indexOf(q)>=0);}),m=(srvR&&srvQ.toLowerCase()===q?srvR.slice():[]);loc.forEach(function(x){if(!m.some(function(y){return y.name===x.name;}))m.push(x);});m=m.slice(0,6);
+if(!noFetch)srvFind();
 pl.append(el('div','lab',m.length?'이미 등록된 주소':'등록된 주소'));
-if(!m.length){pl.append(el('p','msg','같은 주소로 등록한 이웃이 아직 없어요. 입력한 주소로 새로 등록돼요.'));return;}
+if(!m.length){pl.append(el('p','msg',q.length<2?'주소를 두 글자 이상 넣으면 이미 등록된 건물을 찾아 드려요.':'같은 주소로 등록한 이웃이 아직 없어요. 입력한 주소로 새로 등록돼요.'));return;}
 m.forEach(function(x){var b=el('button','opt popt');b.type='button';b.setAttribute('aria-pressed',String(x.name===D.addr.trim()));
-var d=el('div');d.append(el('div','t',x.name),el('div','s','등록된 이웃 '+x.n+'명'));b.append(d);
+var d=el('div');d.append(el('div','t',x.name),el('div','s',x.srv?'등록된 이웃 '+x.n+'명 · '+(x.mode==='approve'?'수락한 사람만':'누구나 바로'):'내가 전에 등록한 주소'));b.append(d);
 b.addEventListener('click',function(){D.addr=x.name;ai.value=x.name;drawPlaces();});pl.append(b);});
 pl.append(el('p','msg','목록에 있으면 눌러서 고르고, 없으면 그대로 입력해 주세요.'));}
 drawPlaces();
