@@ -1260,7 +1260,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 00:49';
+var BUILD='12-20 00:53';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1367,12 +1367,14 @@ if(my==='24:00'){var dz=daysOf(),t0=new Date().getDay();for(var q=1;q<=6&&!nx;q+
 if(nx){var outOn=function(c,dd){if(dd===t0)return c.out||'';if(c.days&&c.days[dd])return c.days[dd].use?String(c.days[dd].out||'').slice(0,5):'24:00';return'';};
 cars.forEach(function(c){if(best)return;for(var k=0;k<nx.q;k++){if(outOn(c,(t0+k)%7)!=='24:00')return;}var o=outOn(c,nx.d);if(o&&o>nx.out){best=c;bestDay=nx.d;}});}}
 var bmsg=bestDay===null?'나보다 늦게 나가서 아침에 차를 안 빼도 돼요.':'오늘은 이 차도 안 나가고, '+DN[bestDay]+'요일에도 나보다 늦게 나가요.';
-if(!S.parked){var e=el('div','hero'),hold=Date.now()<(S.autoHold||0);e.append(el('div','eyebrow','입차 전'),el('div','big',best?best.name+' 뒤에 대면 돼요':my==='24:00'?'안쪽 빈자리에 대 주세요':'빈자리에 대 주세요'),el('p','msg',(best?bmsg+' ':nx?'다음에 나가는 '+DN[nx.d]+'요일 '+nx.out+'보다 늦게 나가는 차를 못 찾았어요. ':'')+(autoOn()?(hold?'방금 출차 처리해서 30분 동안은 자동 입차를 쉬어요. 도착하면 직접 눌러 주세요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 아래 버튼을 눌러 주세요.')),btn('btn','입차했어요',arrive));g1.append(e);}
+var nW=cars.filter(function(c){return c.st[1]==='warn';}).length,nN=cars.filter(function(c){return c.st[1]==='none';}).length,
+ttl=best?best.name+' 뒤에 대면 돼요':!cars.length?'아무 데나 대 주세요':'주차된 차 뒤 말고 빈자리에 대 주세요',
+why=best?bmsg:!cars.length?'지금 주차된 차가 없어요.':my==='24:00'?(nx?'나는 '+DN[nx.d]+'요일 '+nx.out+'에 나가는데, 주차된 차 '+cars.length+'대가 그보다 먼저 나가거나 시간을 몰라요. 뒤에 대면 그 차가 못 나가요.':'주차된 차 뒤에 대면 그 차가 못 나가요.'):(nW===cars.length?'주차된 차 '+nW+'대가 모두 나보다 먼저 나가요.':nW?'주차된 차 '+nW+'대는 나보다 먼저 나가고, '+nN+'대는 시간을 몰라요.':'주차된 차 '+nN+'대의 나가는 시간을 몰라요.')+' 뒤에 대면 그 차가 못 나가요.';
+if(!S.parked){var e=el('div','hero'),hold=Date.now()<(S.autoHold||0);e.append(el('div','eyebrow','입차 전'),el('div','big',ttl),el('p','msg',why+' '+(autoOn()?(hold?'방금 출차 처리해서 30분 동안은 자동 입차를 쉬어요. 도착하면 직접 눌러 주세요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 아래 버튼을 눌러 주세요.')),btn('btn','입차했어요',arrive));g1.append(e);}
 else{
-var h=el('div','hero');
-if(best){var more=cars.filter(function(c){return c.st[1]==='ok';}).length-1;h.append(el('div','eyebrow','오늘 내 자리'),el('div','big',best.name+' 뒤에 대면 돼요'),el('p','msg',bmsg+(more>0&&bestDay===null?' 이 차 말고도 초록색 차 '+more+'대 뒤는 괜찮아요.':'')));}
-else if(my==='24:00'){h.append(el('div','eyebrow','오늘'),el('div','big','안쪽 빈자리에 대 주세요'),el('p','msg',nx?'오늘은 차를 안 쓰고 '+DN[nx.d]+'요일 '+nx.out+'에 나가요. 그때까지 안 나가면서 나보다 늦게 나가는 차를 못 찾았어요. 다른 차를 막지 않는 안쪽이 좋아요.':'오늘은 차를 안 써서, 다른 차를 막지 않는 안쪽이 좋아요.'),btn('btn','나갈 일이 생겼어요',function(){tm=null;go('today');}));}
-else{h.append(el('div','eyebrow','오늘 내 자리'),el('div','big','빈자리에 대 주세요'),el('p','msg','나보다 늦게 나가는 차가 없어요. 다른 차 뒤에 대면 내가 먼저 나가야 해서, 빈자리나 맨 바깥쪽이 좋아요.'),btn('btn','오늘 출차 시간 바꾸기',function(){tm=null;go('today');}));}
+var h=el('div','hero'),more=cars.filter(function(c){return c.st[1]==='ok';}).length-1;
+h.append(el('div','eyebrow','오늘 내 자리'),el('div','big',ttl),el('p','msg',why+(best&&more>0&&bestDay===null?' 이 차 말고도 초록색 차 '+more+'대 뒤는 괜찮아요.':'')));
+if(!best)h.append(my==='24:00'?btn('btn','나갈 일이 생겼어요',function(){tm=null;go('today');}):btn('btn','오늘 출차 시간 바꾸기',function(){tm=null;go('today');}));
 g1.append(h);}
 g1.append(crow('오늘 출차 변경',effLabel(),function(){tm=null;go('today');}),crow('미등록 차량 메모','앱에 없는 차를 나만 보게 적어 둬요',function(){go('tmp');}));
 view.append(g1);
