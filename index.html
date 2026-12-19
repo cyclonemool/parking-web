@@ -507,6 +507,7 @@ div.ct{cursor:default}
 .pvm{margin-top:6px;color:var(--acc2)}
 .cfr{font-size:10px;font-weight:700;color:var(--sub);line-height:1;margin-bottom:-1px}
 .ct .cpl{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap;font-size:12.5px;padding:0 3px}.cpl small{font-size:10px;font-weight:600;color:var(--sub);letter-spacing:-.3px}.cpl b{font-weight:inherit}
+.dsel{margin:2px 0 12px}.dsel .wkc{border:0;font:inherit;cursor:pointer;min-height:44px;justify-content:center;color:var(--ink)}.dsel .wkc span{font-size:10px;color:var(--acc2);min-height:12px}.dsel .wkc[aria-pressed=true]{background:var(--pri);color:#fff;box-shadow:none}.dsel .wkc[aria-pressed=true] span{color:#fff}.dsel .wkc.tdy{box-shadow:inset 0 0 0 1.5px #0A76C6}
 </style>
 <style>/* required styles */
 
@@ -1249,7 +1250,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 22:43';
+var BUILD='12-19 22:45';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1338,6 +1339,7 @@ if(!hs.length)g4.append(el('p','msg','지금 도움을 구하는 글이 없어�
 hs.forEach(function(h){g4.append(crow(h.title,hcName(h.cat)+' · '+who(h.by)+' · 댓글 '+h.replies.length,function(){HV=h.id;HR='';go('hview');},{pill:hstat(h),chev:false}));});
 g4.append(crow('이웃 도움 전체 보기',null,function(){go('help');}));
 if(fOn('help'))view.append(g4);}
+var DAYV=null;
 function parkSection(){alertBanners();var m=S.me,my=eff(),p4=m.plate.replace(/\s/g,'').slice(-4);
 view.append(el('h2','ptitle','오늘 주차'));
 var g1=grp(),r=el('div','myrow'),d=el('div');g1.classList.add('pmain');
@@ -1376,7 +1378,11 @@ cv.innerHTML='<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M3 23v-7c0-2 
 r.append(el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv);var fr=String(pl).replace(/\s/g,'').slice(0,-4),pb=el('span','cpl');if(fr)pb.append(el('small',null,fr));pb.append(el('b',null,p4));r.append(pb);if(k==='me')r.append(el('span','cme','내 차'));
 r.setAttribute('aria-label',(k==='me'?'내 차 ':'')+pl+', '+(/^\d/.test(tm)?tm+' 출차':tm==='모름'?'출차 시간 모름':'오늘 안 나감')+(k!=='me'?', '+tag:''));return r;}
 function tmEl(t,k){var w=el('span','tmc t-'+k);w.append(el('b',null,t||'모름'),el('i'));return w;}
-if(S.parked){var g2=el('div','tml inl');g2.append(el('div','gt2','나가는 순서 · 주차된 차 '+cars.length+'대'));
+if(S.parked){var g2=el('div','tml inl'),tdN=new Date().getDay(),dv=DAYV===null?tdN:DAYV,other=dv!==tdN;
+if(other){var md=daysOf()[dv];my=md.use?md.out:'24:00';cars=cars.map(function(c){var o='';if(c.days&&c.days[dv]){o=c.days[dv].use?String(c.days[dv].out||'').slice(0,5):'24:00';}return Object.assign({},c,{out:o,st:stat(my,o)});});}
+var dbar=el('div','wkr dsel');dbar.setAttribute('role','group');dbar.setAttribute('aria-label','요일 고르기');[1,2,3,4,5,6,0].forEach(function(k){var b=btn('wkc'+(k===tdN?' tdy':''),'',function(){DAYV=(k===tdN?null:k);render();});b.append(el('b',null,DN[k]),el('span',null,k===tdN?'오늘':''));b.setAttribute('aria-pressed',String(k===dv));b.setAttribute('aria-label',DN[k]+'요일'+(k===tdN?' (오늘)':'')+' 나가는 순서 보기');dbar.append(b);});
+g2.append(dbar,el('div','gt2','나가는 순서 · '+(other?DN[dv]+'요일 기준':'오늘')+' · 주차된 차 '+cars.length+'대'));
+if(other)g2.append(el('p','msg','지금 주차된 차들이 '+DN[dv]+'요일에 평소 나가는 시간이에요. 요일별 시간을 공유하지 않은 차는 "모름"으로 나와요.'));
 if(!cars.length)g2.append(el('p','msg','입차가 확인된 차가 없어요.'));
 var lst=cars.slice().sort(function(a,b){return!a.out!==!b.out?(a.out?-1:1):a.out<b.out?-1:a.out>b.out?1:0;}),meAt=0;lst.forEach(function(c,i){if(c.out&&c.out<=my)meAt=i+1;});
 var p4c={},p4f=function(x){return String(x||'').replace(/\s/g,'').slice(-4);};[S.me.plate].concat(lst.map(function(x){return x.pl;})).forEach(function(x){var k=p4f(x);p4c[k]=(p4c[k]||0)+1;});
