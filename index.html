@@ -501,7 +501,7 @@ div.ct{cursor:default}
 .shl{margin:6px 0 4px}.shr{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}.shl .lab+.shr{border-top:0}.shr b{font-size:14px;font-weight:700}.shr b.on{color:#0F6B3C}.shr b.off{color:var(--mut);font-weight:500}.shr b.na{color:var(--mut);font-weight:400}
 .wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}.wkc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:10px;background:var(--page);font-size:11.5px;font-variant-numeric:tabular-nums;min-width:0}.wkc b{font-size:12px;font-weight:700}.wkc.off span{color:var(--mut);font-size:10.5px;letter-spacing:-.05em}.wkc.tdy{background:var(--tint);box-shadow:inset 0 0 0 1.5px #0A76C6}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;border-top:1px solid var(--line);padding:8px 0}.prow .t{font-size:15px;font-weight:700}.prow .s{font-size:13px;color:var(--sub)}.pbt{display:flex;gap:6px;flex:none}.pbt .btn,.pbt .btn2{width:auto;min-height:40px;padding:0 14px;margin:0;font-size:14px}
-.mgsel{margin-top:18px}.mgsel .lab{margin-bottom:8px}.mgsel .msg{margin-top:10px}
+.mgsel{margin:0 0 20px}.mgsel .lab{margin-bottom:8px}.mgsel .msg{margin-top:10px}
 </style>
 <style>/* required styles */
 
@@ -1228,7 +1228,12 @@ function sbSchedule(ms,force){clearTimeout(sbT);sbT=setTimeout(function(){sbSync
 function sbNote(){if(!S.sb)return'';if(S.sb.err)return S.sb.on?'서버에 연결하지 못했어요. 마지막으로 받은 정보예요.':'서버에 아직 연결하지 못했어요. 아래 차는 예시예요.';return S.sb.on?(devOn()?'지금은 개발자 테스트 건물이에요. 실제 이웃에게는 내 차가 안 보여요.':!sbOk()?'임시 등록 상태라 이웃의 차가 안 보이고, 내 차도 이웃에게 안 보여요.':'같은 주소로 가입한 이웃의 차가 실제로 보여요.'):'';}
 function sbOk(){return!!(S.sb&&(S.sb.ver||S.sb.appr||devOn()));}
 function verLabel(){if(!S.sb||!S.sb.on)return'확인 중';if(devOn())return'테스트 건물';if(S.sb.ver)return'위치로 인증됨';if(S.sb.appr)return'관리인이 허락함';if(S.sb.out)return'등록이 거절됨';return'임시 등록'+(S.sb.dist!=null?' (건물에서 약 '+S.sb.dist+'m)':'');}
-function pendNote(){if(!S.sb||!S.sb.on||devOn()||sbOk())return null;var g=grp(S.sb.out?'등록이 거절됐어요':'임시 등록 상태예요');g.classList.add('guide');g.append(el('p','msg',S.sb.out?'관리인이 등록을 받지 않았어요. 이 건물에 사신다면 건물에서 "내 등록 정보 수정"의 "내 위치로 인증"을 다시 눌러 주세요.':S.sb.hasMgr?'아직 이웃의 차가 보이지 않아요. 두 가지 중 하나가 되면 바로 보여요.':'아직 이웃의 차가 보이지 않아요. 이 건물에는 관리인이 없어서 위치 인증으로만 들어올 수 있어요.'));if(!S.sb.out){g.append(crow('건물에서 위치로 인증하기','건물 300m 안에서 누르면 바로 인증돼요',function(){go('reg');},{}));if(S.sb.hasMgr)g.append(el('p','msg gnote','또는 관리인이 허락하면 돼요. 관리인 화면에 내 차 번호가 허락 대기로 떠 있어요.'));}return g;}
+var GRACE=7*864e5;
+function graceAt(){if(!S.me)return Date.now();if(!S.grace||S.grace.b!==S.me.bldg){S.grace={b:S.me.bldg,at:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}return S.grace.at;}
+function graceDays(){return Math.max(0,Math.ceil((graceAt()+GRACE-Date.now())/864e5));}
+function locked(){return!!S.me&&!devOn()&&!sbOk()&&Date.now()-graceAt()>=GRACE;}
+function lockScr(){var g=grp('거주 인증이 필요해요');g.classList.add('guide');g.append(el('p','msg','가입하고 7일 동안 거주 인증을 받지 않아서 지금은 쓸 수 없어요. 인증을 받으면 바로 다시 쓸 수 있어요.'));g.append(crow('내 위치로 인증하기','건물 300m 안에서 눌러 주세요',function(){go('reg');},{}));g.append(el('p','msg gnote',S.sb&&S.sb.hasMgr?'건물에 올 수 없다면 관리인에게 허락을 부탁해 주세요. 허락되면 이 화면이 자동으로 풀려요.':'이 건물에는 아직 관리인이 없어서 위치 인증으로만 풀 수 있어요.'));view.append(g);}
+function pendNote(){if(!S.sb||!S.sb.on||devOn()||sbOk())return null;var g=grp(S.sb.out?'등록이 거절됐어요':'임시 등록 상태예요');g.classList.add('guide');g.append(el('p','msg',S.sb.out?'관리인이 등록을 받지 않았어요. 이 건물에 사신다면 건물에서 "내 등록 정보 수정"의 "내 위치로 인증"을 다시 눌러 주세요.':S.sb.hasMgr?'아직 이웃의 차가 보이지 않아요. 두 가지 중 하나가 되면 바로 보여요.':'아직 이웃의 차가 보이지 않아요. 이 건물에는 관리인이 없어서 위치 인증으로만 들어올 수 있어요.'));if(!S.sb.out){g.append(el('p','msg','거주 인증 없이 쓸 수 있는 기간이 '+graceDays()+'일 남았어요. 그 뒤에는 인증을 받아야 쓸 수 있어요.'));g.append(crow('건물에서 위치로 인증하기','건물 300m 안에서 누르면 바로 인증돼요',function(){go('reg');},{}));if(S.sb.hasMgr)g.append(el('p','msg gnote','또는 관리인이 허락하면 돼요. 관리인 화면에 내 차 번호가 허락 대기로 떠 있어요.'));}return g;}
 function takenNote(){if(!S.sb||!S.sb.on||devOn()||!S.sb.taken||!S.me.mgr)return null;var g=grp('이 건물에는 이미 관리인이 있어요');g.classList.add('guide');g.append(el('p','msg','관리인은 건물마다 한 명이라 입주자로 등록됐어요. 관리인이 바뀌었다면 지금 관리인이 먼저 관리인 표시를 꺼야 해요.'));g.append(crow('입주자로 계속 쓰기','이 안내를 닫아요',function(){S.me.mgr=false;save();render();},{}));return g;}
 function pendCard(){if(!S.sb||!S.sb.on||S.sb.role!=='manager'||!S.sb.pend||!S.sb.pend.length)return null;var g=grp('허락을 기다리는 이웃 '+S.sb.pend.length+'명');g.classList.add('guide');g.append(el('p','msg','위치 인증을 못 한 사람들이에요. 우리 건물 사람이 맞으면 허락해 주세요.'));
 S.sb.pend.forEach(function(x){var r=el('div','prow'),d=el('div'),bx=el('div','pbt');d.append(el('div','t',x.nocar||!x.plate?'차 없음':x.plate),el('div','s',[x.ho?x.ho+'호':x.floor?x.floor+'층':'호수 미입력',x.tel].filter(Boolean).join(' · ')));
@@ -1501,7 +1506,7 @@ if(step===0){
 var pl=el('div','plist'),af=field('건물 주소 또는 이름','text',D.addr,'예: ○○빌라',function(v){D.addr=v;drawPlaces();}),ai=af.querySelector('input');
 function drawPlaces(){pl.textContent='';var q=D.addr.trim().toLowerCase(),m=S.places.filter(function(x){return!q||x.name.toLowerCase().indexOf(q)>=0;}).slice(0,5);
 pl.append(el('div','lab',m.length?'이미 등록된 주소':'등록된 주소'));
-if(!m.length){pl.append(el('p','msg','같은 주소로 등록한 이웃이 아직 없어요. 입력한 주소로 새로 등록되고, 처음 등록한 사람이 건물 관리인이 돼요.'));return;}
+if(!m.length){pl.append(el('p','msg','같은 주소로 등록한 이웃이 아직 없어요. 입력한 주소로 새로 등록돼요.'));return;}
 m.forEach(function(x){var b=el('button','opt popt');b.type='button';b.setAttribute('aria-pressed',String(x.name===D.addr.trim()));
 var d=el('div');d.append(el('div','t',x.name),el('div','s','등록된 이웃 '+x.n+'명'));b.append(d);
 b.addEventListener('click',function(){D.addr=x.name;ai.value=x.name;drawPlaces();});pl.append(b);});
@@ -1509,13 +1514,13 @@ pl.append(el('p','msg','목록에 있으면 눌러서 고르고, 없으면 그�
 drawPlaces();
 var mgs=el('div','mgsel'),mgg=optGrid([['res','입주자예요'],['mgr','건물 관리인이에요']],D.mgr?'mgr':'res',function(v){D.mgr=v==='mgr';Array.prototype.forEach.call(mgg.children,function(b,i){b.setAttribute('aria-pressed',String((i===1)===D.mgr));});});mgg.className='grid2';mgs.append(el('div','lab','나는'),mgg,el('p','msg','관리인은 건물을 관리하는 분만 골라 주세요. 건물마다 한 명이에요.'));
 var sb2=btn('btn2','도로명 주소 검색',function(){addrSearch(function(a,bn){D.addr=a;D.bname=bn;ai.value=a;drawPlaces();bnEl.textContent=bn?'건물 이름: '+bn:'';bnEl.hidden=!bn;});}),bnEl=el('p','msg',D.bname?'건물 이름: '+D.bname:'');bnEl.hidden=!D.bname;
-c.append(el('p','msg','이웃과 같은 건물로 묶이려면 검색해서 나온 주소를 그대로 골라 주세요.'),sb2,af,bnEl,pl,field('동·호수 (선택)','text',D.unit,'예: 101동 301호',function(v){D.unit=v;}));
+c.append(mgs,el('p','msg','이웃과 같은 건물로 묶이려면 검색해서 나온 주소를 그대로 골라 주세요.'),sb2,af,bnEl,pl,field('동·호수 (선택)','text',D.unit,'예: 101동 301호',function(v){D.unit=v;}));
 var st=el('p','msg',D.home?'이 위치로 인증해요. 다시 누르면 지금 위치로 바꿔요.':'아직 인증 전이에요.'),pm=el('div','pinmap');pm.hidden=true;
 function pin(p){pm.hidden=false;if(!window.L){pm.textContent='';pm.append(el('p','msg','지도를 불러오지 못했어요. 위치는 저장됐어요.'));return;}if(pm._m){pm._m.remove();}var mp=L.map(pm,{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false}).setView([p.lat,p.lng],17);pm._m=mp;L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);L.circleMarker([p.lat,p.lng],{radius:10,color:'#fff',weight:3,fillColor:'#0A76C6',fillOpacity:1}).addTo(mp).bindTooltip('내 위치',{permanent:true,direction:'top'});setTimeout(function(){mp.invalidateSize();},50);}
-var sb=btn('link','인증 없이 진행',function(){D.skip=true;st.className='msg';st.textContent='인증 없이 임시 등록으로 진행해요. 관리인이 허락하면 이웃의 차가 보여요.';sb.hidden=true;});sb.hidden=true;
-c.append(el('div','lab','거주 인증'),el('p','msg','건물에 있을 때 눌러 주세요. 이 건물 위치와 300m 안이면 인증되고, 인증된 이웃끼리만 서로의 차가 보여요.'),btn('btn2','내 위치로 인증',function(){st.className='msg';st.textContent='위치를 확인하는 중이에요…';
+var sb=btn('link','나중에 인증하기',function(){D.skip=true;st.className='msg';st.textContent='임시 등록으로 진행해요. 7일 안에 거주 인증을 받아야 계속 쓸 수 있어요.';sb.hidden=true;});sb.hidden=true;
+c.append(el('div','lab','거주 인증'),el('p','msg','건물에 있을 때 눌러 주세요. 거주 인증은 꼭 받아야 해요. 이 건물 위치와 300m 안이면 인증되고, 인증된 이웃끼리만 서로의 차가 보여요.'),btn('btn2','내 위치로 인증',function(){st.className='msg';st.textContent='위치를 확인하는 중이에요…';
 getPos().then(function(p){D.home=p;D.skip=false;st.textContent='지금 위치를 찍었어요. 이 위치로 인증하고 집 위치로 저장해요.';sb.hidden=true;pin(p);})
-.catch(function(){st.className='msg err';st.textContent='위치를 받지 못했어요. 위치 권한을 허용해 주세요. 지금은 인증 없이 진행할 수도 있어요.';sb.hidden=false;});}),pm,st,sb,mgs);if(D.home)setTimeout(function(){if(pm.isConnected)pin(D.home);},0);}
+.catch(function(){st.className='msg err';st.textContent='위치를 받지 못했어요. 위치 권한을 허용해 주세요. 나중에 해도 되지만 7일 안에는 인증해야 해요.';sb.hidden=false;});}),pm,st,sb);if(D.home)setTimeout(function(){if(pm.isConnected)pin(D.home);},0);}
 if(step===1)c.append(swRow('차가 없어요','주차 기능 없이 공지·민원·이웃 소식만 써요',!!D.nocar,function(v){D.nocar=v;if(v)D.plate='';render();}),D.nocar?el('p','msg','차가 생기면 내 정보에서 언제든 등록할 수 있어요.'):field('내 차량 번호 (전체)','text',D.plate,'12가 3456',function(v){D.plate=v;}),field('내 전화번호 (선택)','tel',D.tel,'010-0000-0000',function(v){D.tel=v;}));
 if(step===2){var g=el('div','grid2'),ti=null;
 SLOTS.forEach(function(t){var b=btn('opt',t,function(){D.out=t;render();});b.setAttribute('aria-pressed',String(D.out===t));g.append(b);});
@@ -2241,7 +2246,7 @@ function tabs(){var show=!!S.me&&['home','tmp','today','notice','lot','me','req'
 var cur=(scr==='tmp'||scr==='today'||scr==='visit'||scr==='vendor'||scr==='people'||scr==='sched'||scr==='fee'||scr==='poll'||scr==='check'||scr==='say')?'home':(scr==='help'||scr==='hview')?'req':scr==='nview'?'notice':scr,un=unread().length,rq=openReqs().length;
 TABS.forEach(function(t){var b=btn('','',t[3]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>';var cnt=t[0]==='notice'?un:t[0]==='req'?rq+openHelps()+newCAll():0;b.append(el('span',null,t[1]+(cnt?' '+cnt:'')));if(cur===t[0])b.setAttribute('aria-current','page');tbi.append(b);});}
 var lastView='';
-function render(){view.textContent='';hd.textContent='';hd.className='';cta.hidden=true;ctai.textContent='';if(scr!=='splash'&&!S.me&&scr!=='reg')scr='reg';({splash:splash,home:home,reg:reg,tmp:tmp,today:today,notice:notice,nview:nview,nwrite:nwrite,lot:lot,me:me,req:req,rwrite:rwrite,ireport:ireport,visit:visit,help:help,hview:hview,hwrite:hwrite,vendor:vendor,vwrite:vwrite,people:people,sched:sched,fee:fee,poll:poll,alert:alertScr,check:checkScr,say:sayScr})[scr]();tabs();if(scr==='home')autoCheck();var vk=scr+':'+step;if(vk!==lastView){window.scrollTo(0,0);view.classList.remove('in');void view.offsetWidth;view.classList.add('in');}lastView=vk;}
+function render(){view.textContent='';hd.textContent='';hd.className='';cta.hidden=true;ctai.textContent='';if(scr!=='splash'&&!S.me&&scr!=='reg')scr='reg';var lk=scr!=='splash'&&scr!=='reg'&&locked();if(S.me)graceAt();({_lock:lockScr,splash:splash,home:home,reg:reg,tmp:tmp,today:today,notice:notice,nview:nview,nwrite:nwrite,lot:lot,me:me,req:req,rwrite:rwrite,ireport:ireport,visit:visit,help:help,hview:hview,hwrite:hwrite,vendor:vendor,vwrite:vwrite,people:people,sched:sched,fee:fee,poll:poll,alert:alertScr,check:checkScr,say:sayScr})[lk?'_lock':scr]();tabs();if(scr==='home')autoCheck();var vk=scr+':'+step;if(vk!==lastView){window.scrollTo(0,0);view.classList.remove('in');void view.offsetWidth;view.classList.add('in');}lastView=vk;}
 render();
 sbSchedule(800,true);
 })();
