@@ -505,6 +505,7 @@ div.ct{cursor:default}
 .dreg{margin:4px 0 8px}.dreg .dayrow:first-child{border-top:0}
 .shsw{border-top:1px solid var(--line);padding:6px 0;min-height:52px}.shsw .t,.shsw>div>div:first-child{font-size:15px}
 .pvm{margin-top:6px;color:var(--acc2)}
+.cfr{font-size:10px;font-weight:700;color:var(--sub);line-height:1;margin-bottom:-1px}
 </style>
 <style>/* required styles */
 
@@ -1368,18 +1369,19 @@ var t=el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv=el('span','cv'),sd=el('sp
 cv.innerHTML='<svg viewBox="0 0 168 58" aria-hidden="true"><path d="M5 45V31c0-3 2-6 6-6l17-3 13-13c2-2 5-3 8-3h56c4 0 7 1 9 4l14 12 25 5c5 1 8 4 8 8v10z" fill="'+K[0]+'" stroke="'+K[1]+'" stroke-width="2.5" stroke-linejoin="round"/><circle cx="40" cy="46" r="9" fill="#fff" stroke="'+K[1]+'" stroke-width="2.5"/><circle cx="130" cy="46" r="9" fill="#fff" stroke="'+K[1]+'" stroke-width="2.5"/><rect x="41" y="15" width="88" height="22" rx="4" fill="#fff" stroke="#17191C" stroke-width="1.6"/><text x="85" y="31" text-anchor="middle" font-size="14" font-weight="800" fill="#17191C">'+String(pl).replace(/[<&]/g,'')+'</text></svg>';
 if(tag)sd.append(el('b',null,tag));if(nt)sd.append(el('small',null,nt));r.append(t,cv,sd);
 r.setAttribute('aria-label',(k==='me'?'내 차 ':'')+pl+', '+(/^\d/.test(tm)?tm+' 출차':tm==='모름'?'출차 시간 모름':'오늘 안 나감')+(tag&&k!=='me'?', '+tag:'')+(nt?', '+nt:''));return r;}
-function carTile(tm,k,pl,tag,fn){var K={ok:['#DDF7E8','#1FA971'],warn:['#FFEAD5','#F08C2E'],none:['#EEF1F4','#9AA4AF'],me:['#D6ECFB','#0A76C6']}[k]||['#EEF1F4','#9AA4AF'];
+function carTile(tm,k,pl,tag,fn,dup){var K={ok:['#DDF7E8','#1FA971'],warn:['#FFEAD5','#F08C2E'],none:['#EEF1F4','#9AA4AF'],me:['#D6ECFB','#0A76C6']}[k]||['#EEF1F4','#9AA4AF'];
 var r=el(fn?'button':'div','ct k-'+k),p4=String(pl).replace(/\s/g,'').slice(-4),cv=el('span','cv');if(fn){r.type='button';r.addEventListener('click',fn);}
 cv.innerHTML='<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M3 23v-7c0-2 1-3 3-3l7-1 6-7c1-1 2-2 4-2h18c2 0 3 1 4 2l6 7 8 2c2 0 3 2 3 4v5z" fill="'+K[0]+'" stroke="'+K[1]+'" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="24" r="4.5" fill="#fff" stroke="'+K[1]+'" stroke-width="2"/><circle cx="48" cy="24" r="4.5" fill="#fff" stroke="'+K[1]+'" stroke-width="2"/></svg>';
-r.append(el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv,el('span','cpl',p4));if(k==='me')r.append(el('span','cme','내 차'));
+r.append(el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv);if(dup){var fr=String(pl).replace(/\s/g,'').slice(0,-4);if(fr)r.append(el('span','cfr',fr));}r.append(el('span','cpl',p4));if(k==='me')r.append(el('span','cme','내 차'));
 r.setAttribute('aria-label',(k==='me'?'내 차 ':'')+pl+', '+(/^\d/.test(tm)?tm+' 출차':tm==='모름'?'출차 시간 모름':'오늘 안 나감')+(k!=='me'?', '+tag:''));return r;}
 function tmEl(t,k){var w=el('span','tmc t-'+k);w.append(el('b',null,t||'모름'),el('i'));return w;}
 if(S.parked){var g2=el('div','tml inl');g2.append(el('div','gt2','나가는 순서 · 주차된 차 '+cars.length+'대'));
 if(!cars.length)g2.append(el('p','msg','입차가 확인된 차가 없어요.'));
 var lst=cars.slice().sort(function(a,b){return!a.out!==!b.out?(a.out?-1:1):a.out<b.out?-1:a.out>b.out?1:0;}),meAt=0;lst.forEach(function(c,i){if(c.out&&c.out<=my)meAt=i+1;});
-var anyT=lst.some(function(x){return x.out;}),cg=el('div','cgrid'),meRow=function(){return carTile(my==='24:00'?'안 나감':my,'me',S.me.plate,'내 차',null);},pk=null;
+var p4c={},p4f=function(x){return String(x||'').replace(/\s/g,'').slice(-4);};[S.me.plate].concat(lst.map(function(x){return x.pl;})).forEach(function(x){var k=p4f(x);p4c[k]=(p4c[k]||0)+1;});
+var anyT=lst.some(function(x){return x.out;}),cg=el('div','cgrid'),meRow=function(){return carTile(my==='24:00'?'안 나감':my,'me',S.me.plate,'내 차',null,p4c[p4f(S.me.plate)]>1);},pk=null;
 lst.forEach(function(c,i){if(i===meAt&&anyT)cg.append(meRow());
-var on=c.key===S.behind,b=carTile(c.out==='24:00'?'안 나감':(c.out||'모름'),c.st[1],c.pl,c.st[1]==='ok'?'나보다 늦게':c.st[1]==='warn'?'나보다 먼저':'시간 모름',function(){S.behind=(on?null:c.key);save();render();});b.setAttribute('aria-pressed',String(on));if(on)pk=c;cg.append(b);});
+var on=c.key===S.behind,b=carTile(c.out==='24:00'?'안 나감':(c.out||'모름'),c.st[1],c.pl,c.st[1]==='ok'?'나보다 늦게':c.st[1]==='warn'?'나보다 먼저':'시간 모름',function(){S.behind=(on?null:c.key);save();render();},p4c[p4f(c.pl)]>1);b.setAttribute('aria-pressed',String(on));if(on)pk=c;cg.append(b);});
 if(lst.length&&meAt===lst.length&&anyT)cg.append(meRow());if(!anyT)cg.prepend(meRow());g2.append(cg);
 if(pk){var pr=el('div','cpick'),pd=el('div');pd.append(el('div','t','내 앞차 · '+pk.pl),el('div','s',[pk.out==='24:00'?'오늘 안 나감':pk.out?pk.out+' 출차':'출차 시간 모름',pk.inn?'저녁 '+pk.inn+' 입차':'',pk.nt,pk.tel].filter(Boolean).join(' · ')));pr.append(pd);if(pk.tel)pr.append(telLink(pk.tel,'전화'));g2.append(pr);
 if(pk.days){var wk2=el('div','wkr'),td=new Date().getDay();wk2.setAttribute('role','list');wk2.setAttribute('aria-label',pk.pl+' 요일별 출차 시간');[1,2,3,4,5,6,0].forEach(function(k){var d=pk.days[k]||{},c2=el('div','wkc'+(k===td?' tdy':'')+(d.use?'':' off'));c2.setAttribute('role','listitem');c2.append(el('b',null,DN[k]),el('span',null,d.use?String(d.out||'').slice(0,5):'안 나감'));wk2.append(c2);});g2.append(wk2);}
