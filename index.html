@@ -1249,7 +1249,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 22:37';
+var BUILD='12-19 22:43';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1385,7 +1385,7 @@ lst.forEach(function(c,i){if(i===meAt&&anyT)cg.append(meRow());
 var on=c.key===S.behind,b=carTile(c.out==='24:00'?'안 나감':(c.out||'모름'),c.st[1],c.pl,c.st[1]==='ok'?'나보다 늦게':c.st[1]==='warn'?'나보다 먼저':'시간 모름',function(){S.behind=(on?null:c.key);save();render();},p4c[p4f(c.pl)]>1);b.setAttribute('aria-pressed',String(on));if(on)pk=c;cg.append(b);});
 if(lst.length&&meAt===lst.length&&anyT)cg.append(meRow());if(!anyT)cg.prepend(meRow());g2.append(cg);
 if(pk){var pr=el('div','cpick'),pd=el('div');pd.append(el('div','t','내 앞차 · '+pk.pl),el('div','s',[pk.out==='24:00'?'오늘 안 나감':pk.out?pk.out+' 출차':'출차 시간 모름',pk.inn?'저녁 '+pk.inn+' 입차':'',pk.nt,pk.tel].filter(Boolean).join(' · ')));pr.append(pd);if(pk.tel)pr.append(telLink(pk.tel,'전화'));g2.append(pr);
-if(pk.days){var wk2=el('div','wkr'),td=new Date().getDay();wk2.setAttribute('role','list');wk2.setAttribute('aria-label',pk.pl+' 요일별 출차 시간');[1,2,3,4,5,6,0].forEach(function(k){var d=pk.days[k]||{},c2=el('div','wkc'+(k===td?' tdy':'')+(d.use?'':' off'));c2.setAttribute('role','listitem');c2.append(el('b',null,DN[k]),el('span',null,d.use?String(d.out||'').slice(0,5):'안 나감'));wk2.append(c2);});g2.prepend(el('div','gt2','내 앞차 '+pk.pl+' · 요일별 출차'),wk2);}
+
 else if(pk.sv&&pk.nt==='공유 안 함')g2.append(el('p','msg','이 이웃은 출차 시간을 공유하지 않았어요.'));}
 var lg=el('div','clg');[['warn','나보다 먼저'],['ok','나보다 늦게'],['none','시간 모름']].forEach(function(x){var e=el('span','k-'+x[0]);e.append(el('i'),x[1]);lg.append(e);});g2.append(lg);
 
