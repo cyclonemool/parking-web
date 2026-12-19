@@ -1264,7 +1264,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 01:25';
+var BUILD='12-20 01:34';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1364,7 +1364,7 @@ g1.append(r);
 if(flash)g1.append(el('p','msg'+(flash.indexOf('수 없')>0||flash.indexOf('아니에요')>0?' err':''),flash));
 var cars=[];
 S.nb.forEach(function(n){cars.push({key:'n'+n.p4,name:n.plate||n.p4,sub:n.share?(n.sv?'이웃 · ':'예시 이웃 · ')+(n.ho?n.ho+'호 · ':'')+'전화 '+n.tel:(n.sv?'이웃':'예시 이웃')+' · 정보 공유 안 함'+(S.notes[n.p4]?' · 내 메모: '+S.notes[n.p4]:''),st:stat(my,n.share?n.out:''),out:n.share?n.out:'',pl:n.plate||n.p4,nt:n.share?(n.ho?n.ho+'호':''):'공유 안 함',tel:n.share?n.tel:'',days:n.share?n.days||null:null,inn:n.share?n.inn||'':'',sv:!!n.sv});});
-S.temps.forEach(function(t){cars.push({key:'t'+t.p4,name:t.p4+' (임시)',sub:'내가 등록 · 나만 볼 수 있어요'+(t.home?' · 사는 곳 '+t.home:'')+(t.tel?' · 전화 '+t.tel:''),st:stat(my,t.out),out:t.out||'',pl:t.p4,nt:'임시 등록',tel:t.tel||''});});
+S.temps.forEach(function(t){cars.push({key:'t'+t.p4,name:t.plate||t.p4,sub:'내 메모 · 나만 볼 수 있어요'+(t.home?' · 사는 곳 '+t.home:'')+(t.tel?' · 전화 '+t.tel:''),st:stat(my,t.out),out:t.out||'',pl:t.plate||t.p4,nt:'내 메모',tel:t.tel||''});});
 var ord={ok:0,none:1,warn:2};cars.sort(function(a,b){return ord[a.st[1]]-ord[b.st[1]];});
 var pick=null,best=null,bestDay=null,nx=null;cars.forEach(function(c){if(c.key===S.behind)pick=c;if(!best&&c.st[1]==='ok'&&my!=='24:00')best=c;});
 if(my==='24:00'){var dz=daysOf(),t0=new Date().getDay();for(var q=1;q<=6&&!nx;q++){var dq=(t0+q)%7;if(dz[dq]&&dz[dq].use)nx={d:dq,q:q,out:dz[dq].out};}
@@ -1613,24 +1613,28 @@ var bl=D.addr.trim(),un=(D.unit||'').trim(),firstReg=!S.places.some(function(x){
 S.me={addr:bl+(un?' '+un:''),bldg:bl,unit:un,bname:D.bname||'',bid:D.addrOkFor===bl?(D.bid||''):(S.me&&S.me.bldg===bl&&S.me.bid||''),bnew:D.addrOkFor===bl&&!!D.bnew,bmode:D.binfo&&D.binfoFor===bl&&!D.binfo.exists?(D.bmode||'approve'):(S.me&&S.me.bldg===bl&&S.me.bmode||''),apos:D.apos&&D.aposFor===bl?D.apos:null,mgr:!!D.mgr,plate:D.nocar?'':D.plate.trim(),nocar:!!D.nocar,tel:D.tel.trim(),out:D.out,inn:D.inn,share:D.share,sh:D.sh?{out:D.sh.out!==false,inn:D.sh.inn!==false,tel:D.sh.tel!==false,ho:D.sh.ho!==false}:null,home:D.home||null,floor:(S.me&&S.me.bldg===bl&&S.me.floor)||unitHo(un).floor,ho:(S.me&&S.me.bldg===bl&&S.me.ho)||unitHo(un).ho,wk:D.wk||{use:false,out:'10:00'},days:(function(){if(D.perDay&&D.dd)return D.dd.map(function(d){return{use:!!d.use,out:d.out};});var o=S.me,od=o&&o.days&&o.days.length===7?o.days:null,w=D.wk||{use:false,out:'10:00'},a=[];for(var k=0;k<7;k++){var we=k===0||k===6,nw=we?{use:!!w.use,out:w.out||'10:00'}:{use:true,out:D.out};if(od){var ow=o.wk||{use:false,out:'10:00'},ch=we?(ow.use!==w.use||ow.out!==w.out):(o.out!==D.out);a.push(ch?nw:{use:!!od[k].use,out:od[k].out});}else a.push(nw);}return a;})()};if(S.me.nocar){S.parked=false;S.behind=null;S.mySlot=null;}
 var was=editing;if(!editing)S.parked=false;save();bgApply(false).then(function(){save();});draftClear();D=null;step=0;editing=false;go(was?'me':'home');}));}
 
+var PLPH='12가 3456 또는 뒤 4자리',PLERR='차량 번호를 확인해 주세요. 예: 12가 3456 또는 뒤 4자리';
+function timePick(val,fn){var sg=el('div','grid2'),cur=val,tf=field('출차 시간 직접 입력','time',val,'',function(v){cur=v;fn(v);upd();}),ti=tf.querySelector('input');function upd(){Array.prototype.forEach.call(sg.children,function(b){b.setAttribute('aria-pressed',String(b.textContent===cur));});}SLOTS.forEach(function(t){sg.append(btn('opt',t,function(){cur=t;ti.value=t;fn(t);upd();}));});upd();return[sg,tf];}
+function plateOk(v){var x=String(v||'').replace(/\s/g,'');return /^\d{4}$/.test(x)||/^\d{2,3}[가-힣]\d{4}$/.test(x);}
+function plateFmt(v){var x=String(v||'').replace(/\s/g,'');return x.length>4?x.slice(0,-4)+' '+x.slice(-4):x;}
 function tmp(){
-head('임시 등록','나만 볼 수 있고, 목록에 (임시)로 표시돼요.',function(){go('home');},'앱에 없는 차를 메모해 두세요');
-var T={p:'',o:'07:00',t:'',h:''},c=el('div','card'),er=el('p','msg err');
-c.append(field('번호 뒤 4자리','text','','6630',function(v){T.p=v;}),field('예상 출차 시간','time',T.o,'',function(v){T.o=v;}),field('차주 전화번호 (선택)','tel','','010-0000-0000',function(v){T.t=v;}),field('차주가 사는 곳 (선택)','text','','예: 3층 302호',function(v){T.h=v;}),el('p','msg','전화를 안 받을 때 찾아갈 수 있게 적어 두는 메모예요. 나만 볼 수 있고 공유되지 않아요.'),er,
-btn('btn','임시로 등록하기',function(){if(!/^\d{4}$/.test(T.p.trim()))return er.textContent='번호 뒤 4자리 숫자를 입력해 주세요.';
+head('미등록 차량 메모','나만 볼 수 있고, 나가는 순서에 "내 메모"로 표시돼요.',function(){go('home');},'앱에 없는 차를 메모해 두세요');
+var T={p:'',o:'07:00',t:'',h:''},c=el('div','card regf'),er=el('p','msg err'),tp=timePick(T.o,function(v){T.o=v;}),sg=tp[0],tf=tp[1];
+c.append(field('차량 번호','text','',PLPH,function(v){T.p=v;er.textContent='';}),el('div','lab','예상 출차 시간'),sg,tf,field('차주 전화번호 (선택)','tel','','010-0000-0000',function(v){T.t=v;}),field('차주가 사는 곳 (선택)','text','','예: 3층 302호',function(v){T.h=v;}),el('p','msg','전화를 안 받을 때 찾아갈 수 있게 적어 두는 메모예요. 나만 볼 수 있고 공유되지 않아요.'),er,
+btn('btn','메모 저장하기',function(){if(!plateOk(T.p))return er.textContent=PLERR;
 if(!T.o)return er.textContent='예상 출차 시간을 입력해 주세요.';
-S.temps.push({p4:T.p.trim(),out:T.o,tel:T.t.trim(),home:T.h.trim()});save();go('home');}));
+S.temps.push({p4:T.p.replace(/\s/g,'').slice(-4),plate:plateFmt(T.p),out:T.o,tel:T.t.trim(),home:T.h.trim()});save();go('home');}));
 view.append(c);
-S.temps.forEach(function(x,k){var r=el('div','row'),d=el('div');d.append(el('div','t','번호 뒤 '+x.p4+' (임시)'),el('div','s','출차 '+x.out+(x.home?' · 사는 곳 '+x.home:'')+(x.tel?' · 전화 '+x.tel:'')));
+S.temps.forEach(function(x,k){var r=el('div','row'),d=el('div');d.append(el('div','t',(x.plate||x.p4)+' · 내 메모'),el('div','s','출차 '+x.out+(x.home?' · 사는 곳 '+x.home:'')+(x.tel?' · 전화 '+x.tel:'')));
 r.append(d,btn('btn2','삭제',function(){S.temps.splice(k,1);save();render();}));view.append(r);});}
 
 function today(){
 head('오늘 출차',baseOut()==='24:00'?DN[new Date().getDay()]+'요일은 평소에 차를 안 써요':DN[new Date().getDay()]+'요일 평소 출차 '+baseOut(),function(){go('home');},'오늘 출차는 어때요?');
 if(!tm)tm={mode:'normal',out:S.me.out};
-var box=el('div','form'),draw=function(){box.textContent='';box.style.gap='10px';
+var box=el('div','form regf'),draw=function(){box.textContent='';box.style.gap='10px';
 [['normal','평소대로 나가요'],['early','오늘 일찍 나가요'],['late','오늘 늦게 나가요'],['off','오늘은 차를 안 써요']].forEach(function(o){
 var b=btn('opt',o[1],function(){tm.mode=o[0];if(o[0]==='early')tm.out=sh(S.me.out,-60);if(o[0]==='late')tm.out=sh(S.me.out,60);draw();});b.setAttribute('aria-pressed',String(tm.mode===o[0]));box.append(b);});
-if(tm.mode==='early'||tm.mode==='late')box.append(field('오늘 출차 시간','time',tm.out,'',function(v){tm.out=v;}));
+if(tm.mode==='early'||tm.mode==='late'){var tq=timePick(tm.out,function(v){tm.out=v;});box.append(el('div','lab','오늘 출차 시간'),tq[0],tq[1]);}
 box.append(el('p','msg','내 뒤에 이중주차한 이웃에게 변경 알림이 가요. (테스트에서는 알림이 실제로 가지 않아요.)'),
 btn('btn','적용하기',function(){var d=new Date().toDateString();
 if(tm.mode==='normal')S.today=null;else if(tm.mode==='off')S.today={d:d,off:true};else{if(!tm.out)return;S.today={d:d,out:tm.out};}
@@ -1765,11 +1769,11 @@ var IR=null,IT=[['block','출차를 막고 있어요'],['nospot','주차 칸이 
 function ireport(){if(!IR)IR={ty:'block',p:'',loc:'',b:'',ph:[]};
 head('불법 주차 신고','건물 관리인에게 바로 전달돼요.',function(){IR=null;go('home');},'어떤 차를 신고할까요?');
 var c=el('div','form'),er=el('p','msg err');
-c.append(el('div','lab','유형'),optGrid(IT,IR.ty,function(v){IR.ty=v;render();}),field('차량 번호','text',IR.p,'예: 12가 3456 또는 뒤 4자리',function(v){IR.p=v;}),field('위치','text',IR.loc,'예: A3 칸 앞, 출입구 옆',function(v){IR.loc=v;}),area('내용 (선택)',IR.b,'상황을 적어 주세요',function(v){IR.b=v;}),photoField(IR.ph),el('p','msg','급하게 차를 빼야 하면 관리인에게 전화하는 게 가장 빨라요.'));
+c.append(el('div','lab','유형'),optGrid(IT,IR.ty,function(v){IR.ty=v;render();}),field('차량 번호','text',IR.p,PLPH,function(v){IR.p=v;}),field('위치','text',IR.loc,'예: A3 칸 앞, 출입구 옆',function(v){IR.loc=v;}),area('내용 (선택)',IR.b,'상황을 적어 주세요',function(v){IR.b=v;}),photoField(IR.ph),el('p','msg','급하게 차를 빼야 하면 관리인에게 전화하는 게 가장 빨라요.'));
 S.mgrs.forEach(function(g){if(g.tel)c.append(telLink(g.tel,'관리인 '+(g.name||'')+' 전화 '+g.tel));});
 view.append(c,er);
 cta.hidden=false;ctai.append(btn('btn','관리인에게 신고하기',function(){
-var pl=IR.p.trim();if(!/\d{4}$/.test(pl.replace(/\s/g,'')))return er.textContent='차량 번호를 입력해 주세요. 뒤 4자리만 적어도 돼요.';
+if(!plateOk(IR.p))return er.textContent=PLERR;var pl=plateFmt(IR.p);
 if(!IR.loc.trim())return er.textContent='차가 있는 위치를 적어 주세요.';
 var tn='';IT.forEach(function(x){if(x[0]===IR.ty)tn=x[1];});
 S.reqs.push({id:Date.now(),cat:'illegal',title:'불법 주차 신고 · '+pl,body:'유형: '+tn+'\n차량 번호: '+pl+'\n위치: '+IR.loc.trim()+(IR.b.trim()?'\n내용: '+IR.b.trim():''),at:Date.now(),status:'new',by:'me',reply:'',ph:IR.ph});if(!saveOk()){S.reqs.pop();return er.textContent='저장 공간이 부족해요. 사진을 빼고 다시 보내 주세요.';}save();IR=null;go('req');toast('관리인에게 신고했어요');}));}
@@ -1777,11 +1781,11 @@ var VS=null;
 function visit(){if(!VS)VS={p:'',d:today0(),m:''};var mgr=S.role==='manager';
 head('방문 차량','등록한 날짜에 방문 차량으로 확인할 수 있어요.',function(){go('home');},'방문 차량을 미리 등록해 주세요');
 var c=el('div','card'),er=el('p','msg err');
-c.append(field('차량 번호','text',VS.p,'12가 3456',function(v){VS.p=v;}),field('방문 날짜','date',VS.d,'',function(v){VS.d=v;}),field('메모 (선택)','text',VS.m,'예: 부모님 차',function(v){VS.m=v;}),er,
+c.append(field('차량 번호','text',VS.p,PLPH,function(v){VS.p=v;}),field('방문 날짜','date',VS.d,'',function(v){VS.d=v;}),field('메모 (선택)','text',VS.m,'예: 부모님 차',function(v){VS.m=v;}),er,
 btn('btn','방문 차량 등록',function(){
-if(!/^\d{2,3}[가-힣]\s?\d{4}$/.test(VS.p.trim()))return er.textContent='차량 번호를 확인해 주세요. 예: 12가 3456';
+if(!plateOk(VS.p))return er.textContent=PLERR;
 if(!VS.d||VS.d<today0())return er.textContent='오늘 이후 날짜를 골라 주세요.';
-S.visits.push({id:Date.now(),plate:VS.p.trim(),date:VS.d,memo:VS.m.trim(),by:'me'});save();VS=null;render();}));
+S.visits.push({id:Date.now(),plate:plateFmt(VS.p),date:VS.d,memo:VS.m.trim(),by:'me'});save();VS=null;render();}));
 view.append(c);
 var list=S.visits.filter(function(v){return(mgr||v.by==='me')&&v.date>=today0();}).sort(function(a,b){return a.date<b.date?-1:1;});
 var vg=gtc('예정된 방문',list.length);view.append(vg);
