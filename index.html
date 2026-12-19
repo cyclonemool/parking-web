@@ -1263,7 +1263,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 01:03';
+var BUILD='12-20 01:08';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1371,7 +1371,7 @@ if(nx){var outOn=function(c,dd){if(dd===t0)return c.out||'';if(c.days&&c.days[dd
 cars.forEach(function(c){if(best)return;for(var k=0;k<nx.q;k++){if(outOn(c,(t0+k)%7)!=='24:00')return;}var o=outOn(c,nx.d);if(o&&o>nx.out){best=c;bestDay=nx.d;}});}}
 var bmsg=bestDay===null?'나보다 늦게 나가서 아침에 차를 안 빼도 돼요.':'오늘은 이 차도 안 나가고, '+DN[bestDay]+'요일에도 나보다 늦게 나가요.';
 var nW=cars.filter(function(c){return c.st[1]==='warn';}).length,nN=cars.filter(function(c){return c.st[1]==='none';}).length,
-ttl=best?best.name+' 뒤에 대면 돼요':!cars.length?'아무 데나 대 주세요':'주차된 차 뒤 말고 빈자리에 대 주세요',
+ttl=best?best.name+' 뒤를 추천드려요':!cars.length?'아무 데나 대 주세요':'주차된 차 뒤 말고 빈자리에 대 주세요',
 why=best?bmsg:!cars.length?'지금 주차된 차가 없어요.':my==='24:00'?(nx?'나는 '+DN[nx.d]+'요일 '+nx.out+'에 나가는데, 주차된 차 '+cars.length+'대가 그보다 먼저 나가거나 시간을 몰라요. 뒤에 대면 그 차가 못 나가요.':'주차된 차 뒤에 대면 그 차가 못 나가요.'):(nW===cars.length?'주차된 차 '+nW+'대가 모두 나보다 먼저 나가요.':nW?'주차된 차 '+nW+'대는 나보다 먼저 나가고, '+nN+'대는 시간을 몰라요.':'주차된 차 '+nN+'대의 나가는 시간을 몰라요.')+' 뒤에 대면 그 차가 못 나가요.';
 if(!S.parked){var e=el('div','hero'),hold=Date.now()<(S.autoHold||0);e.append(el('div','eyebrow','입차 전'),el('div','big',ttl),el('p','msg',why+' '+(autoOn()?(hold?'방금 출차 처리해서 30분 동안은 자동 입차를 쉬어요. 도착하면 위의 "입차했어요"를 눌러 주세요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 위의 "입차했어요"를 눌러 주세요.')));g1.append(e);}
 else{
@@ -1437,7 +1437,7 @@ pick=null;var front=best,myT=my==='24:00'?'오늘 안 나가요':my+' 출차';
 function cc(c,x){var st=stat(my,c.out)[1],k=st==='ok'?['#DDF7E8','#0F6B3C']:st==='warn'?['#FFEAD5','#9A3D00']:['#EEF1F4','#5B6672'];return carSvg(x,gy+12,k[0],k[1],c.p4,c.out?c.out+' 출차':'시간 모름');}
 if(!S.parked){cars=carSvg(139,gy+12,'#E1F3FE','#0A76C6','내 차','입차 전',true);plab='내 차는 아직 입차 전이에요';}
 else if(front){var oth=warn&&warn!==front?warn:null;cars=cc(front,oth?40:84)+carSvg(oth?142:194,gy+12,pick?'#E1F3FE':'#F6FBFF','#0A76C6','내 차',pick?myT:'여기에 대세요',!pick)+(oth?cc(oth,250):'');
-plab=pick?'번호 뒤 '+front.p4+' 뒤에 주차했어요':'번호 뒤 '+front.p4+' 뒤에 대면 좋아요';}
+plab=pick?'번호 뒤 '+front.p4+' 뒤에 주차했어요':'번호 뒤 '+front.p4+' 뒤를 추천드려요';}
 else{cars=(warn?cc(warn,84):'')+carSvg(warn?194:139,gy+12,'#E1F3FE','#0A76C6','내 차',myT,false);plab='내 차는 입차했어요';}
 var svg='<svg viewBox="0 0 370 '+H+'" aria-hidden="true"><ellipse cx="60" cy="40" rx="34" ry="10" fill="#fff" opacity=".8"/><ellipse cx="318" cy="72" rx="26" ry="8" fill="#fff" opacity=".7"/>'
 +'<path d="M70 62 185 18l115 44" fill="none" stroke="#0A76C6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
