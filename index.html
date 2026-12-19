@@ -1245,7 +1245,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 21:20';
+var BUILD='12-19 21:24';
 var VHOLD=false; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -2267,10 +2267,10 @@ arm();
 
 var tb=document.getElementById('tabs'),tbi=tb.firstElementChild;
 var TABS=[['home','홈','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',function(){go('home');}],
+['people','입주민','<circle cx="9" cy="9" r="3"/><path d="M3.500 19c.700-3.200 2.900-4.500 5.500-4.500s4.800 1.300 5.500 4.500"/><circle cx="16.500" cy="8" r="2.300"/><path d="M16.500 13c2.200 0 3.700 1.200 4.200 3.800"/>',function(){go('people');}],
 ['notice','공지','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20a2 2 0 0 0 4 0"/>',function(){go('notice');}],
 ['lot','주차장','<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.500 2.500 0 0 1 0 5h-3"/>',function(){E.sel=null;go('lot');}],
 ['req','민원','<path d="M5 6h14v10h-9l-4 3v-3H5z"/>',function(){go('req');}],
-['people','입주민','<circle cx="9" cy="9" r="3"/><path d="M3.500 19c.700-3.200 2.900-4.500 5.500-4.500s4.800 1.300 5.500 4.500"/><circle cx="16.500" cy="8" r="2.300"/><path d="M16.500 13c2.200 0 3.700 1.200 4.200 3.800"/>',function(){go('people');}],
 ['me','내 정보','<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.500 7 5.500"/>',function(){go('me');}]];
 function tabs(){var show=!!S.me&&['home','tmp','today','notice','lot','me','req','visit','help','hview','vendor','people','nview','sched','fee','poll','check','say'].indexOf(scr)>=0;tb.hidden=!show;tbi.textContent='';if(!show)return;
 var cur=(scr==='tmp'||scr==='today'||scr==='visit'||scr==='vendor'||scr==='sched'||scr==='fee'||scr==='poll'||scr==='check'||scr==='say')?'home':(scr==='help'||scr==='hview')?'req':scr==='nview'?'notice':scr,un=unread().length,rq=openReqs().length;
