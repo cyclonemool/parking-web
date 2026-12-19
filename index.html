@@ -170,7 +170,7 @@ canvas.lot{border:0;border-radius:16px;box-shadow:var(--sh)}
 .seg{gap:4px;margin-bottom:24px}.seg i{height:4px}.seg i.on{background:var(--pri)}
 #cta{background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
 #tabs{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(15,23,42,.04)}
-#tabs button{min-height:62px;font-size:11px;gap:4px;color:var(--mut)}
+#tabs button{min-height:62px;font-size:11px;gap:4px;color:var(--mut);min-width:0;padding:0 2px;white-space:nowrap}
 #tabs button[aria-current=page]{color:var(--pri)}
 #tabs button[aria-current=page] svg{fill:var(--tint)}
 .mbox{border-radius:20px;padding:26px 20px 20px;box-shadow:0 12px 40px rgba(15,23,42,.24)}
@@ -1245,7 +1245,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 21:16';
+var BUILD='12-19 21:20';
 var VHOLD=false; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -2086,10 +2086,10 @@ head('입주민 목록','이 건물에 가입한 이웃이에요. 공유를 끈 
 var part=false;if(!mem&&PPL.err&&S.me){part=true;mem=[{me:true,role:S.role,plate:S.me.plate||'',nocar:!!S.me.nocar,ho:S.me.ho||0,floor:S.me.floor||0,tel:'',out:S.me.out||'',inn:S.me.inn||'',parked:!!S.parked,share:!!S.me.share}].concat(S.nb.filter(function(n){return n.sv;}).map(function(n){return{me:false,role:'resident',plate:n.plate,nocar:false,ho:n.ho||0,floor:0,tel:n.tel||'',out:n.out==='24:00'?'':n.out||'',inn:n.inn||'',parked:true,share:!!n.share};}));var gp=grp();gp.append(el('p','msg','지금은 주차 중인 이웃만 보여요. 전체 목록은 곧 열려요.'));view.append(gp);}
 if(!mem){var g0=grp();g0.append(el('p','msg',!S.sb||!S.sb.on?'이웃과 연결되면 목록이 보여요.':PPL.err?'목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.':'목록을 불러오는 중이에요…'));view.append(g0);return;}
 if(mem.length<=1&&!part){var g1=grp();g1.append(el('p','msg','아직 이 주소로 가입한 이웃이 없어요. 이웃이 같은 주소로 가입하면 여기에 보여요.'));view.append(g1);}
-mem.forEach(function(p){var c=el('div','card ncard'),hr=el('div','top'),nm=(p.me?'나 · ':'')+(p.nocar?'차 없는 이웃':p.plate?p.plate:'이웃')+(p.role==='manager'?' · 관리인':'');
+mem.forEach(function(p){var c=el('div','card ncard'),hr=el('div','top'),hl=p.ho?p.ho+'호':p.floor?p.floor+'층':'',nm=(p.me?'나 · ':'')+(hl?hl+' · ':'')+(p.nocar?'차 없음':p.plate?p.plate:'이웃')+(p.role==='manager'?' · 관리인':'');
 hr.append(el('div','t',nm));if(!p.nocar)hr.append(el('span','pill sm '+(p.parked?'ok':'none'),p.parked?'주차 중':'주차 안 함'));
-var bits=[p.ho?p.ho+'호':p.floor?p.floor+'층':'',p.out?'출차 '+p.out:'',p.inn?'입차 '+p.inn:''].filter(Boolean);
-c.append(hr,el('div','s',bits.length?bits.join(' · '):(p.share||p.me?'등록한 정보가 없어요':'정보 공유 안 함')));
+var bits=[p.out?'출차 '+p.out:'',p.inn?'입차 '+p.inn:''].filter(Boolean);
+c.append(hr,el('div','s',bits.length?bits.join(' · '):(p.share||p.me?(hl?'시간 정보 없음':'등록한 정보가 없어요'):'정보 공유 안 함')));
 var g=el('div','btns');if(p.tel&&!p.me){var a=el('a','btn2 linkbtn','전화 '+p.tel);a.href='tel:'+p.tel.replace(/[^0-9+]/g,'');a.style.whiteSpace='nowrap';g.append(a);}
 if(mg&&!p.me&&p.plate){var ib=btn('btn2','개별 공지',function(){var to={};to['n'+p.plate.replace(/\s/g,'').slice(-4)]=true;N={t:'',b:'',all:false,to:to,push:true};go('nwrite');});ib.style.whiteSpace='nowrap';g.append(ib);}
 if(g.children.length)c.append(g);view.append(c);});}
@@ -2270,9 +2270,10 @@ var TABS=[['home','홈','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1
 ['notice','공지','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20a2 2 0 0 0 4 0"/>',function(){go('notice');}],
 ['lot','주차장','<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.500 2.500 0 0 1 0 5h-3"/>',function(){E.sel=null;go('lot');}],
 ['req','민원','<path d="M5 6h14v10h-9l-4 3v-3H5z"/>',function(){go('req');}],
+['people','입주민','<circle cx="9" cy="9" r="3"/><path d="M3.500 19c.700-3.200 2.900-4.500 5.500-4.500s4.800 1.300 5.500 4.500"/><circle cx="16.500" cy="8" r="2.300"/><path d="M16.500 13c2.200 0 3.700 1.200 4.200 3.800"/>',function(){go('people');}],
 ['me','내 정보','<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.500 7 5.500"/>',function(){go('me');}]];
 function tabs(){var show=!!S.me&&['home','tmp','today','notice','lot','me','req','visit','help','hview','vendor','people','nview','sched','fee','poll','check','say'].indexOf(scr)>=0;tb.hidden=!show;tbi.textContent='';if(!show)return;
-var cur=(scr==='tmp'||scr==='today'||scr==='visit'||scr==='vendor'||scr==='people'||scr==='sched'||scr==='fee'||scr==='poll'||scr==='check'||scr==='say')?'home':(scr==='help'||scr==='hview')?'req':scr==='nview'?'notice':scr,un=unread().length,rq=openReqs().length;
+var cur=(scr==='tmp'||scr==='today'||scr==='visit'||scr==='vendor'||scr==='sched'||scr==='fee'||scr==='poll'||scr==='check'||scr==='say')?'home':(scr==='help'||scr==='hview')?'req':scr==='nview'?'notice':scr,un=unread().length,rq=openReqs().length;
 TABS.forEach(function(t){var b=btn('','',t[3]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>';var cnt=t[0]==='notice'?un:t[0]==='req'?rq+openHelps()+newCAll():0;b.append(el('span',null,t[1]+(cnt?' '+cnt:'')));if(cur===t[0])b.setAttribute('aria-current','page');tbi.append(b);});}
 var lastView='';
 function render(){view.textContent='';hd.textContent='';hd.className='';cta.hidden=true;ctai.textContent='';if(scr!=='splash'&&!S.me&&scr!=='reg')scr='reg';var lk=scr!=='splash'&&scr!=='reg'&&locked();if(S.me)graceAt();({_lock:lockScr,splash:splash,home:home,reg:reg,tmp:tmp,today:today,notice:notice,nview:nview,nwrite:nwrite,lot:lot,me:me,req:req,rwrite:rwrite,ireport:ireport,visit:visit,help:help,hview:hview,hwrite:hwrite,vendor:vendor,vwrite:vwrite,people:people,sched:sched,fee:fee,poll:poll,alert:alertScr,check:checkScr,say:sayScr})[lk?'_lock':scr]();draftSave();tabs();if(scr==='home')autoCheck();var vk=scr+':'+step;if(vk!==lastView){window.scrollTo(0,0);view.classList.remove('in');void view.offsetWidth;view.classList.add('in');}lastView=vk;}
