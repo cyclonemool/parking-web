@@ -498,6 +498,8 @@ div.ct{cursor:default}
 .pcov{position:fixed;inset:0;z-index:60;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}.pch{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:16px}.pch .btn2{width:auto;padding:0 16px}.pcb{flex:1;min-height:0;position:relative}.pcb .msg{padding:20px 16px}
 .pinmap{height:170px;border-radius:14px;overflow:hidden;margin:10px 0 6px;background:var(--nb)}.pinmap[hidden]{display:none}
 .dayrow{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}.gt+.dayrow{border-top:0}.dayrow b{width:56px;font-size:15px;font-weight:600}.dayrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}.dayrow .off{flex:1;color:var(--mut);font-size:14px}.dayrow.tdy b{color:#0A76C6}
+.shl{margin:6px 0 4px}.shr{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}.shl .lab+.shr{border-top:0}.shr b{font-size:14px;font-weight:700}.shr b.on{color:#0F6B3C}.shr b.off{color:var(--mut);font-weight:500}.shr b.na{color:var(--mut);font-weight:400}
+.wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}.wkc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:10px;background:var(--page);font-size:11.5px;font-variant-numeric:tabular-nums;min-width:0}.wkc b{font-size:12px;font-weight:700}.wkc.off span{color:var(--mut);font-size:10.5px;letter-spacing:-.05em}.wkc.tdy{background:var(--tint);box-shadow:inset 0 0 0 1.5px #0A76C6}
 </style>
 <style>/* required styles */
 
@@ -1204,7 +1206,7 @@ function sbMine(){var m=S.me,t=S.today,d=new Date(),td=d.getFullYear()+'-'+('0'+
 return{plate:m.nocar?'':(m.plate||''),nocar:!!m.nocar,tel:m.share?(m.tel||''):'',share:!!m.share,out_time:m.out||'07:30',in_time:m.inn||'19:00',wk_use:!!w.use,wk_out:w.out||'10:00',days:daysOf(),floor:m.floor||0,ho:m.ho||0,parked:!!S.parked&&!m.nocar,today_date:on?td:null,today_out:on&&!t.off?(t.out||null):null,today_off:on&&!!t.off};}
 function sbApply(rows){var old={},seen={},nb=[];(S.nb||[]).forEach(function(n){old[n.p4]=n;});
 (rows||[]).forEach(function(r){var pl=String(r.plate||'').trim(),p4=pl.replace(/\s/g,'').slice(-4);if(!p4||seen[p4])return;seen[p4]=1;
-nb.push({p4:p4,plate:pl,share:!!r.share,out:r.share?(r.out_time||''):'',tel:r.share?(r.tel||''):'',ho:r.share?(r.ho||0):0,slot:old[p4]&&old[p4].sv?old[p4].slot||null:null,sv:true});});
+nb.push({p4:p4,plate:pl,share:!!r.share,out:r.share?(r.out_time||''):'',tel:r.share?(r.tel||''):'',ho:r.share?(r.ho||0):0,days:r.share&&r.days&&r.days.length===7?r.days:null,slot:old[p4]&&old[p4].sv?old[p4].slot||null:null,sv:true});});
 var before=JSON.stringify(S.nb||[]);S.nb=nb;if(S.behind&&String(S.behind).charAt(0)==='n'&&!seen[String(S.behind).slice(1)])S.behind=null;
 return before!==JSON.stringify(nb);}
 function sbSync(force){if(!S||!S.me)return;var addr=sbAddr();if(addr.length<2)return;if(sbBusy){sbAgain=true;return;}
@@ -1312,7 +1314,7 @@ if(flash)g1.append(el('p','msg'+(flash.indexOf('수 없')>0||flash.indexOf('아�
 var cars=[];
 if(!S.parked){var e=el('div','hero plain');if(autoOn())e.append(el('div','t','집 근처에서 앱을 열면 자동으로 입차돼요'),el('p','msg',Date.now()<(S.autoHold||0)?'방금 출차 처리해서 30분 동안은 자동 입차를 쉬어요. 직접 눌러도 돼요.':'입차되면 어느 차 뒤에 대면 좋은지 바로 알려드려요. 직접 "입차했어요"를 눌러도 돼요.'));else e.append(el('div','t','주차장에 도착하면 눌러 주세요'),el('p','msg','"입차했어요"를 누르면 어느 차 뒤에 대면 좋은지 바로 알려드려요.'));g1.append(e);}
 else{
-S.nb.forEach(function(n){cars.push({key:'n'+n.p4,name:n.plate||n.p4,sub:n.share?(n.sv?'이웃 · ':'예시 이웃 · ')+(n.ho?n.ho+'호 · ':'')+'전화 '+n.tel:(n.sv?'이웃':'예시 이웃')+' · 정보 공유 안 함'+(S.notes[n.p4]?' · 내 메모: '+S.notes[n.p4]:''),st:stat(my,n.share?n.out:''),out:n.share?n.out:'',pl:n.plate||n.p4,nt:n.share?(n.ho?n.ho+'호':''):'공유 안 함',tel:n.share?n.tel:''});});
+S.nb.forEach(function(n){cars.push({key:'n'+n.p4,name:n.plate||n.p4,sub:n.share?(n.sv?'이웃 · ':'예시 이웃 · ')+(n.ho?n.ho+'호 · ':'')+'전화 '+n.tel:(n.sv?'이웃':'예시 이웃')+' · 정보 공유 안 함'+(S.notes[n.p4]?' · 내 메모: '+S.notes[n.p4]:''),st:stat(my,n.share?n.out:''),out:n.share?n.out:'',pl:n.plate||n.p4,nt:n.share?(n.ho?n.ho+'호':''):'공유 안 함',tel:n.share?n.tel:'',days:n.share?n.days||null:null,sv:!!n.sv});});
 S.temps.forEach(function(t){cars.push({key:'t'+t.p4,name:t.p4+' (임시)',sub:'내가 등록 · 나만 볼 수 있어요'+(t.home?' · 사는 곳 '+t.home:'')+(t.tel?' · 전화 '+t.tel:''),st:stat(my,t.out),out:t.out||'',pl:t.p4,nt:'임시 등록',tel:t.tel||''});});
 var ord={ok:0,none:1,warn:2};cars.sort(function(a,b){return ord[a.st[1]]-ord[b.st[1]];});
 var pick=null,best=null;cars.forEach(function(c){if(c.key===S.behind)pick=c;if(!best&&c.st[1]==='ok')best=c;});
@@ -1347,7 +1349,9 @@ var anyT=lst.some(function(x){return x.out;}),cg=el('div','cgrid'),meRow=functio
 lst.forEach(function(c,i){if(i===meAt&&anyT)cg.append(meRow());
 var on=c.key===S.behind,b=carTile(c.out==='24:00'?'안 나감':(c.out||'모름'),c.st[1],c.pl,c.st[1]==='ok'?'나보다 늦게':c.st[1]==='warn'?'나보다 먼저':'시간 모름',function(){S.behind=(on?null:c.key);save();render();});b.setAttribute('aria-pressed',String(on));if(on)pk=c;cg.append(b);});
 if(lst.length&&meAt===lst.length&&anyT)cg.append(meRow());if(!anyT)cg.prepend(meRow());g2.append(cg);
-if(pk){var pr=el('div','cpick'),pd=el('div');pd.append(el('div','t','내 앞차 · '+pk.pl),el('div','s',[pk.out==='24:00'?'오늘 안 나감':pk.out?pk.out+' 출차':'출차 시간 모름',pk.nt,pk.tel].filter(Boolean).join(' · ')));pr.append(pd);if(pk.tel)pr.append(telLink(pk.tel,'전화'));g2.append(pr);}
+if(pk){var pr=el('div','cpick'),pd=el('div');pd.append(el('div','t','내 앞차 · '+pk.pl),el('div','s',[pk.out==='24:00'?'오늘 안 나감':pk.out?pk.out+' 출차':'출차 시간 모름',pk.nt,pk.tel].filter(Boolean).join(' · ')));pr.append(pd);if(pk.tel)pr.append(telLink(pk.tel,'전화'));g2.append(pr);
+if(pk.days){var wk2=el('div','wkr'),td=new Date().getDay();wk2.setAttribute('role','list');wk2.setAttribute('aria-label',pk.pl+' 요일별 출차 시간');[1,2,3,4,5,6,0].forEach(function(k){var d=pk.days[k]||{},c2=el('div','wkc'+(k===td?' tdy':'')+(d.use?'':' off'));c2.setAttribute('role','listitem');c2.append(el('b',null,DN[k]),el('span',null,d.use?String(d.out||'').slice(0,5):'안 나감'));wk2.append(c2);});g2.append(wk2);}
+else if(pk.sv&&pk.nt==='공유 안 함')g2.append(el('p','msg','이 이웃은 출차 시간을 공유하지 않았어요.'));}
 var lg=el('div','clg');[['warn','나보다 먼저'],['ok','나보다 늦게'],['none','시간 모름']].forEach(function(x){var e=el('span','k-'+x[0]);e.append(el('i'),x[1]);lg.append(e);});g2.append(lg);
 
 g2.append(el('p','msg gnote','왼쪽부터 빨리 나가는 순서예요. 차를 누르면 내 앞차로 표시되고 전체 번호가 보여요.'+(sbNote()?' '+sbNote():'')));var fc=g1.querySelector('.crow');if(fc)g1.insertBefore(g2,fc);else g1.append(g2);}
@@ -1503,9 +1507,9 @@ if(step===1)c.append(swRow('차가 없어요','주차 기능 없이 공지·민�
 if(step===2){var g=el('div','grid2'),ti=null;
 SLOTS.forEach(function(t){var b=btn('opt',t,function(){D.out=t;render();});b.setAttribute('aria-pressed',String(D.out===t));g.append(b);});
 c.append(g,field('출차 시간 직접 입력','time',D.out,'',function(v){D.out=v;}),field('저녁 입차 시간','time',D.inn,'',function(v){D.inn=v;}),swRow('주말에도 차를 써요','끄면 토·일요일은 "안 나가요"로 표시돼요',!!D.wk.use,function(v){D.wk={use:v,out:D.wk.out};render();}));if(D.wk.use)c.append(field('주말 출차 시간','time',D.wk.out,'',function(v){D.wk={use:true,out:v||'10:00'};}));c.append(el('p','msg','요일마다 다르게 하려면 가입한 뒤 내 정보의 "요일별 출차"에서 바꿀 수 있어요.'));}
-if(step===3){var g2=el('div','grid2');
-[[true,'공유할게요'],[false,'나만 볼게요']].forEach(function(o){var b=btn('opt',o[1],function(){D.share=o[0];render();});b.setAttribute('aria-pressed',String(D.share===o[0]));g2.append(b);});
-c.append(g2,el('p','msg',D.nocar?(D.share?'이웃에게 전화번호가 보여요.':'이웃에게 전화번호가 보이지 않아요.'):D.share?'이웃에게 출차 시간 비교 결과와 전화번호가 보여요.':'이웃 목록에 "정보 없음"으로 표시돼요.'),D.nocar?row('차 없음',D.addr.trim(),['확인','ok']):row(D.plate.trim(),'출차 '+D.out+' · 입차 '+D.inn,['확인','ok']));}
+if(step===3){c.append(swRow('이웃에게 내 정보 공유','끄면 아래 정보가 이웃에게 안 보여요',!!D.share,function(v){D.share=v;render();}));
+var sl=el('div','shl');sl.append(el('div','lab','같은 건물의 인증된 이웃에게'));(D.nocar?[['전화번호',D.tel.trim()?D.share:null],['호수',D.share]]:[['차 번호 (주차 중일 때)',true,'항상'],['출차 시간',D.share],['전화번호',D.tel.trim()?D.share:null],['호수',D.share]]).forEach(function(x){var r=el('div','shr');r.append(el('span',null,x[0]),el('b',x[1]===null?'na':x[1]?'on':'off',x[1]===null?'입력 안 함':x[1]?(x[2]?'항상 보여요':'보여요'):'안 보여요'));sl.append(r);});
+c.append(sl,el('p','msg',D.nocar?'공유는 내 정보에서 언제든 바꿀 수 있어요.':'차 번호는 이웃이 어느 차 뒤에 댈지 알아야 해서 주차 중에는 항상 보여요. 공유는 내 정보에서 언제든 바꿀 수 있어요.'),D.nocar?row('차 없음',D.addr.trim(),['확인','ok']):row(D.plate.trim(),'출차 '+D.out+' · 입차 '+D.inn,['확인','ok']));}
 view.append(c,er);
 cta.hidden=false;ctai.append(btn('btn',step===3?(editing?'저장하기':'등록하기'):'다음',function(){var e=check();if(e)return er.textContent=e;
 if(step<3){step++;if(step===2&&D.nocar)step=3;render();return;}
