@@ -1264,7 +1264,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 01:34';
+var BUILD='12-20 01:39';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1358,8 +1358,13 @@ function parkSection(){alertBanners();var m=S.me,my=eff(),p4=m.plate.replace(/\s
 view.append(el('h2','ptitle','오늘 주차'));
 var g1=grp(),r=el('div','myrow'),d=el('div');g1.classList.add('pmain');
 d.append(el('div','t','내 차 · '+m.plate),el('div','s',S.parked?(S.autoIn?'자동으로 입차 처리됨':'입차 확인됨'):autoOn()?'집 근처에 오면 자동 입차돼요':'아직 입차 전이에요'));
-r.append(d,S.parked?btn('btn2','출차했어요',function(){S.parked=false;S.behind=null;S.mySlot=null;S.autoHold=Date.now()+AUTO_HOLD;flash='';save();render();}):btn('btn sm','입차했어요',arrive));
+r.append(d,S.parked?btn('btn2','출차했어요',function(){S.parked=false;S.behind=null;S.mySlot=null;S.autoHold=Date.now()+AUTO_HOLD;flash='';save();render();}):(autoOn()&&Date.now()>=(S.autoHold||0)?el('span','pill sm ok','자동 대기 중'):btn('btn sm','입차했어요',arrive)));
 g1.append(r);
+g1.append(swRow('자동 모드',S.auto&&S.me.home?'집 근처에 오면 알아서 입차돼요':'꺼져 있어요. 도착하면 "입차했어요"를 눌러요',!!(S.auto&&S.me.home),function(v){
+if(!v){S.auto=false;save();render();bgApply(false).then(function(){save();});return;}
+var on=function(){S.auto=true;S.autoHold=0;autoLast=0;save();render();bgApply(false).then(function(){save();});};
+if(S.me.home){on();return;}
+render();confirmBox('지금 있는 곳을 집으로 저장할까요?','자동 모드는 집 위치를 알아야 해요. 건물 주차장에 있을 때 눌러 주세요.','저장하고 켜기',function(){getPos().then(function(p){S.me.home=p;toast('집 위치를 저장했어요');on();},function(){toast('위치를 받지 못했어요. 위치 권한을 허용해 주세요.');});});}));
 (function(){var w=el('div','hout'),b=btn('','바꾸기',function(){tm=null;go('today');});b.setAttribute('aria-label','오늘 출차 시간 바꾸기');w.append(el('span',null,effLabel()),b);g1.append(w);})();
 if(flash)g1.append(el('p','msg'+(flash.indexOf('수 없')>0||flash.indexOf('아니에요')>0?' err':''),flash));
 var cars=[];
