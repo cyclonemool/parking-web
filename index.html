@@ -520,6 +520,7 @@ div.ct{cursor:default}
 .pbld .bfl{grid-template-columns:34px 1fr;align-items:stretch}.pbld .bfl>span{align-self:center}.bc.pc{position:relative;min-height:58px;cursor:pointer;color:var(--mut);padding:6px 2px}.bc.pc .h{font-size:11px}.bc.pc b{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.3px}.bc.pc i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--line)}.bc.pc i.in{background:var(--pri)}.bc.pc .mgt{font-size:10px;color:var(--acc2);font-weight:700}.bc.pc.empty{cursor:default;font-size:11px;background:none;box-shadow:inset 0 0 0 1px var(--line);border-style:dashed}.bc.pc.me b{color:var(--pri)}.ncard.hit{box-shadow:0 0 0 2px var(--pri)}
 .ct.priv .cv svg path,.ct.priv .cv svg circle{stroke-dasharray:3 2.500}.ct.priv .ctm.tx{color:var(--sub)}.clg{flex-wrap:wrap;row-gap:4px}.clg .k-priv i{background:none;box-shadow:inset 0 0 0 1.5px #9AA4AF;border-radius:50%}
 .hout{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600}.hout button{border:0;background:rgba(255,255,255,.22);color:inherit;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border-radius:10px;cursor:pointer;white-space:nowrap}.ct .cme.memo{color:var(--mut)}
+.gt2.gtip{display:flex;align-items:center;gap:8px}.tipb{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mut);background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:700;font-style:italic;line-height:1;padding:0;cursor:pointer;position:relative}.tipb::before{content:'';position:absolute;inset:-11px}.tipb[aria-expanded=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}.tipbox{background:var(--tint);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 </style>
 <style>/* required styles */
 
@@ -1262,7 +1263,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 00:59';
+var BUILD='12-20 01:00';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1396,8 +1397,7 @@ function tmEl(t,k){var w=el('span','tmc t-'+k);w.append(el('b',null,t||'모름')
 {var g2=el('div','tml inl'),tdN=new Date().getDay(),dv=DAYV===null?tdN:DAYV,other=dv!==tdN;
 if(other){var md=daysOf()[dv];my=md.use?md.out:'24:00';cars=cars.map(function(c){var o='';if(c.days&&c.days[dv]){o=c.days[dv].use?String(c.days[dv].out||'').slice(0,5):'24:00';}return Object.assign({},c,{out:o,st:stat(my,o)});});}
 var dbar=el('div','wkr dsel');dbar.setAttribute('role','group');dbar.setAttribute('aria-label','요일 고르기');[1,2,3,4,5,6,0].forEach(function(k){var b=btn('wkc'+(k===tdN?' tdy':''),'',function(){DAYV=(k===tdN?null:k);render();});b.append(el('b',null,DN[k]),el('span',null,k===tdN?'오늘':''));b.setAttribute('aria-pressed',String(k===dv));b.setAttribute('aria-label',DN[k]+'요일'+(k===tdN?' (오늘)':'')+' 나가는 순서 보기');dbar.append(b);});
-g2.append(dbar,el('div','gt2','나가는 순서 · '+(other?DN[dv]+'요일 기준':'오늘')+' · 주차된 차 '+cars.length+'대'));
-if(other)g2.append(el('p','msg','지금 주차된 차들이 '+DN[dv]+'요일에 평소 나가는 시간이에요. 요일별 시간을 공유하지 않은 차는 "모름"으로 나와요.'));
+var gh2=el('div','gt2 gtip'),tb=btn('tipb','i',function(){TIP=!TIP;render();}),tp=el('p','msg tipbox','왼쪽부터 빨리 나가는 순서예요. 초록색 차 뒤에 대면 아침에 차를 안 빼도 돼요. 차를 누르면 그 차의 시간과 연락처가 보여요.'+(other?' 지금은 주차된 차들이 '+DN[dv]+'요일에 평소 나가는 시간이에요. 요일별 시간을 공유하지 않은 차는 "비공개"나 "모름"으로 나와요.':'')+(sbNote()?' '+sbNote():''));tb.setAttribute('aria-label','나가는 순서 설명 보기');tb.setAttribute('aria-expanded',String(!!TIP));gh2.append(el('span',null,'나가는 순서 · '+(other?DN[dv]+'요일 기준':'오늘')+' · 주차된 차 '+cars.length+'대'),tb);g2.append(dbar,gh2);if(TIP)g2.append(tp);
 if(!cars.length)g2.append(el('p','msg',S.parked?'입차가 확인된 차가 없어요.':'지금 주차된 이웃 차가 없어요.'));
 var lst=cars.slice().sort(function(a,b){return!a.out!==!b.out?(a.out?-1:1):a.out<b.out?-1:a.out>b.out?1:0;}),meAt=0;lst.forEach(function(c,i){if(c.out&&c.out<=my)meAt=i+1;});
 var p4c={},p4f=function(x){return String(x||'').replace(/\s/g,'').slice(-4);};[S.me.plate].concat(lst.map(function(x){return x.pl;})).forEach(function(x){var k=p4f(x);p4c[k]=(p4c[k]||0)+1;});
@@ -1412,7 +1412,7 @@ if(pk){var pr=el('div','cpick'),pd=el('div');pd.append(el('div','t',pk.pl+(pk.st
 if(pk.sv&&pk.nt==='공유 안 함')g2.append(el('p','msg','이 이웃은 출차 시간을 공유하지 않았어요.'));}
 var lg=el('div','clg');[['warn','나보다 먼저'],['ok','나보다 늦게'],['none','시간 모름'],['priv','비공개(공유 안 함)']].forEach(function(x){var e=el('span','k-'+x[0]);e.append(el('i'),x[1]);lg.append(e);});g2.append(lg);
 
-g2.append(el('p','msg gnote','왼쪽부터 빨리 나가는 순서예요. 초록색 차 뒤에 대면 아침에 차를 안 빼도 돼요. 차를 누르면 그 차의 시간과 연락처가 보여요.'+(sbNote()?' '+sbNote():'')));var fc=g1.querySelector('.crow');if(fc)g1.insertBefore(g2,fc);else g1.append(g2);}
+var fc=g1.querySelector('.crow');if(fc)g1.insertBefore(g2,fc);else g1.append(g2);}
 }
 
 /* ---- 홈 건물 그림 + 나가는 순서 ---- */
@@ -1547,7 +1547,7 @@ var lw=el('div','aplist');list.forEach(function(x){var b=el('button','opt popt')
 var nb=el('button','opt popt apadd');nb.type='button';var nd=el('div');nd.append(el('div','t','＋ 새로 만들기'),el('div','s',same?'같은 주소로 따로 새 모임을 만들어요':list.length?'목록에 없으면 이 주소로 새로 등록해요':'이 주소로 새 건물을 등록해요'));nb.append(nd);nb.addEventListener('click',function(){if(!D.bmode)D.bmode='approve';done(ad,{exists:false,dup:same},'',same);});lw.append(nb);bx.append(lw);
 bx.append(btn('btn2','주소 다시 적기',function(){m.remove();}));m.append(bx);m.addEventListener('click',function(e){if(e.target===m)m.remove();});document.body.append(m);}
 function dsig(){return JSON.stringify([D.addr,D.unit,D.plate,D.tel,D.out,D.inn,D.share,D.sh,!!D.nocar,!!D.mgr,D.wk,!!D.perDay,D.dd,D.bid||'',!!D.bnew,D.bmode||'']);}
-var regBack=null;
+var regBack=null,TIP=false;
 function reg(){
 if(!D){D=Object.assign({addr:'',unit:'',plate:'',tel:'',out:'07:30',inn:'19:00',share:true,home:null,skip:false,nocar:false,wk:{use:false,out:'10:00'}},S.me||{});if(D.mgr===undefined)D.mgr=!!S.me&&S.role==='manager';if(S.me&&S.me.bldg)D.addr=S.me.bldg;if(editing&&S.me&&S.me.bldg&&!D.addrOkFor){var sb0=S.sb&&S.sb.addr===S.me.bldg?S.sb:null;D.addrOk=true;D.addrOkFor=S.me.bldg;D.binfoFor=S.me.bldg;D.bid=S.me.bid||'';D.bnew=!!S.me.bnew;D.binfo={exists:true,kept:true,mode:sb0?sb0.mode:(S.me.bmode||''),seq:1};}if(editing)D.s0=dsig();}
 var back=(step>0)?function(){step--;if(step===2&&D.nocar)step=1;render();}:(editing?function(){var out=function(){editing=false;D=null;step=0;go('me');};if(D&&D.s0&&D.s0!==dsig())confirmBox('수정한 내용을 버릴까요?','저장하지 않고 나가면 바꾼 내용이 사라져요.','버리기',out);else out();}:null);regBack=back;
