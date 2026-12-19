@@ -271,10 +271,10 @@ canvas.lot{border:0;border-radius:16px;box-shadow:var(--sh)}
 .calbar b{font-size:18px;font-weight:800;letter-spacing:-.03em}
 .calbar button{width:44px;height:44px;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px}
 .calbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;padding-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;padding-bottom:12px}
 .cal .wd{text-align:center;font-size:12px;color:var(--mut);padding:6px 0}
 .cal .wd:first-child,.cday.sun{color:#E5484D}
-.cday{position:relative;height:46px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0;justify-self:center;width:46px}
+.cday{position:relative;height:46px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0;justify-self:center;width:min(46px,100%);height:auto;aspect-ratio:1}
 .cday.today{font-weight:800;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
 .cday[aria-pressed=true]{background:var(--pri);color:var(--onpri);font-weight:700;box-shadow:none}
 .cday i{position:absolute;bottom:6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#F08C2E}
@@ -1259,14 +1259,15 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 00:29';
+var BUILD='12-20 00:34';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
 function draftClear(){try{localStorage.removeItem(DK);}catch(e){}}
 var view=document.getElementById('view'),hd=document.getElementById('hd');
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function btn(c,x,fn){var b=el('button',c,x);b.type='button';b.addEventListener('click',fn);return b;}
+var ASKB={'삭제':['삭제할까요?','지우면 되돌릴 수 없어요.','삭제'],'요청 취소':['요청을 취소할까요?','올린 요청이 목록에서 사라져요.','요청 취소'],'계좌 삭제':['계좌를 삭제할까요?','등록한 관리비 계좌가 지워져요.','삭제'],'거절':['가입을 거절할까요?','거절하면 이 이웃은 우리 건물 차와 소식을 볼 수 없어요.','거절'],'도움 취소':['도움을 취소할까요?','돕기로 한 표시가 지워져요.','도움 취소']};
+function btn(c,x,fn){var b=el('button',c,x);b.type='button';var q=ASKB[x];b.addEventListener('click',q&&String(c).indexOf('btnr')<0?function(){confirmBox(q[0],q[1],q[2],fn);}:fn);return b;}
 var pcLoading=null;
 function pcApi(){var k=window.kakao,d=window.daum;return(k&&k.Postcode)||(d&&d.Postcode)||null;}
 function pcLoad(){if(pcApi())return Promise.resolve();if(pcLoading)return pcLoading;
@@ -1540,9 +1541,11 @@ else bx.append(el('div','big','처음 등록하는 주소예요'),el('p',null,'�
 var lw=el('div','aplist');list.forEach(function(x){var b=el('button','opt popt');b.type='button';var d=el('div');d.append(el('div','t',x.addr+(x.seq>1?' · '+x.seq+'번째 모임':'')),el('div','s','이웃 '+x.members+'명 · '+(x.mode==='approve'?'수락한 사람만 들어와요':'누구나 바로 들어와요')));b.append(d);b.addEventListener('click',function(){done(x.addr,{exists:true,mode:x.mode,members:x.members,seq:x.seq},x.id,false);});lw.append(b);});
 var nb=el('button','opt popt apadd');nb.type='button';var nd=el('div');nd.append(el('div','t','＋ 새로 만들기'),el('div','s',same?'같은 주소로 따로 새 모임을 만들어요':list.length?'목록에 없으면 이 주소로 새로 등록해요':'이 주소로 새 건물을 등록해요'));nb.append(nd);nb.addEventListener('click',function(){if(!D.bmode)D.bmode='approve';done(ad,{exists:false,dup:same},'',same);});lw.append(nb);bx.append(lw);
 bx.append(btn('btn2','주소 다시 적기',function(){m.remove();}));m.append(bx);m.addEventListener('click',function(e){if(e.target===m)m.remove();});document.body.append(m);}
+function dsig(){return JSON.stringify([D.addr,D.unit,D.plate,D.tel,D.out,D.inn,D.share,D.sh,!!D.nocar,!!D.mgr,D.wk,!!D.perDay,D.dd,D.bid||'',!!D.bnew,D.bmode||'']);}
+var regBack=null;
 function reg(){
-if(!D){D=Object.assign({addr:'',unit:'',plate:'',tel:'',out:'07:30',inn:'19:00',share:true,home:null,skip:false,nocar:false,wk:{use:false,out:'10:00'}},S.me||{});if(D.mgr===undefined)D.mgr=!!S.me&&S.role==='manager';if(S.me&&S.me.bldg)D.addr=S.me.bldg;if(editing&&S.me&&S.me.bldg&&!D.addrOkFor){var sb0=S.sb&&S.sb.addr===S.me.bldg?S.sb:null;D.addrOk=true;D.addrOkFor=S.me.bldg;D.binfoFor=S.me.bldg;D.bid=S.me.bid||'';D.bnew=!!S.me.bnew;D.binfo={exists:true,kept:true,mode:sb0?sb0.mode:(S.me.bmode||''),seq:1};}}
-var back=(step>0)?function(){step--;if(step===2&&D.nocar)step=1;render();}:(editing?function(){editing=false;D=null;go('me');}:null);
+if(!D){D=Object.assign({addr:'',unit:'',plate:'',tel:'',out:'07:30',inn:'19:00',share:true,home:null,skip:false,nocar:false,wk:{use:false,out:'10:00'}},S.me||{});if(D.mgr===undefined)D.mgr=!!S.me&&S.role==='manager';if(S.me&&S.me.bldg)D.addr=S.me.bldg;if(editing&&S.me&&S.me.bldg&&!D.addrOkFor){var sb0=S.sb&&S.sb.addr===S.me.bldg?S.sb:null;D.addrOk=true;D.addrOkFor=S.me.bldg;D.binfoFor=S.me.bldg;D.bid=S.me.bid||'';D.bnew=!!S.me.bnew;D.binfo={exists:true,kept:true,mode:sb0?sb0.mode:(S.me.bmode||''),seq:1};}if(editing)D.s0=dsig();}
+var back=(step>0)?function(){step--;if(step===2&&D.nocar)step=1;render();}:(editing?function(){var out=function(){editing=false;D=null;step=0;go('me');};if(D&&D.s0&&D.s0!==dsig())confirmBox('수정한 내용을 버릴까요?','저장하지 않고 나가면 바꾼 내용이 사라져요.','버리기',out);else out();}:null);regBack=back;
 head(editing?'내 정보 수정':'입주민 등록',null,back);
 var sg=el('div','seg');for(var k=0;k<4;k++)sg.append(el('i',k<=step?'on':''));hd.append(sg,el('h1',null,step===3&&D.nocar?'이웃에게 연락처를 보여 줄까요?':QS[step]),el('p','sub',SUBS[step]));
 var c=el('div','form regf'),er=el('p','msg err');
@@ -1596,7 +1599,7 @@ cta.hidden=false;ctai.append(btn('btn',step===3?(editing?'저장하기':'등록�
 if(step===0&&!devOn()&&!(D.addrOk&&D.addrOkFor===D.addr.trim())){var ad0=D.addr.trim();er.textContent='등록된 건물을 찾는 중이에요…';var to=function(p){return Promise.race([p.then(function(r){return r;},function(){return null;}),new Promise(function(res){setTimeout(function(){res(null);},5000);})]);};
 Promise.all([to(sbRpcT('building_info',{p_addr:ad0})),to(sbRpcT('building_search',{p_q:ad0}))]).then(function(r){if(scr!=='reg'||step!==0||D.addr.trim()!==ad0)return;er.textContent='';var info=r[0]&&typeof r[0].exists==='boolean'?r[0]:null,list=(r[1]||[]).map(function(x){return{id:x.id||'',seq:x.seq||1,addr:x.addr,mode:x.mode||'open',members:x.members||0};});if(!info){D.addrOk=true;D.addrOkFor=ad0;D.binfo=null;D.binfoFor=ad0;render();return;}addrPopup(ad0,info,list);});return;}
 if(step<3){step++;if(step===2&&D.nocar)step=3;render();return;}
-if(editing&&S.me&&!D.mvOk){var nb=D.addr.trim(),mv=nb!==S.me.bldg||(D.bid||'')!==(S.me.bid||'')||!!D.bnew!==!!S.me.bnew;if(mv){confirmBox('사는 곳을 바꿀까요?',(S.me.bldg||'')+' → '+nb+(D.binfo&&!D.binfo.exists?' (새로 만드는 모임)':'')+'\n바꾸면 지금 건물 이웃 목록에서 빠지고 새 건물 이웃과 묶여요.'+(D.binfo&&D.binfo.exists&&D.binfo.mode==='approve'?' 새 건물은 수락을 받아야 차가 보여요.':''),'바꾸기',function(){D.mvOk=true;ctai.querySelector('.btn').click();});return;}}
+if(editing&&S.me&&!D.mvOk){var nb=D.addr.trim(),mv=nb!==S.me.bldg||(D.bid||'')!==(S.me.bid||'')||!!D.bnew!==!!S.me.bnew,ch=[];if(mv)ch.push('사는 곳: '+(S.me.bldg||'')+' → '+nb+(D.binfo&&!D.binfo.exists?' (새로 만드는 모임)':'')+'\n지금 건물 이웃 목록에서 빠지고 새 건물 이웃과 묶여요.'+(D.binfo&&D.binfo.exists&&D.binfo.mode==='approve'?' 새 건물은 수락을 받아야 차가 보여요.':''));if(S.role==='manager'&&!D.mgr)ch.push('관리인 역할을 내려놓아요. 관리인 메뉴를 쓸 수 없게 돼요.');if(S.role!=='manager'&&D.mgr)ch.push('관리인으로 바꿔요. 건물마다 관리인은 한 명이에요.');var p0=(S.me.plate||'').replace(/\s/g,''),p1=D.nocar?'':D.plate.replace(/\s/g,'');if(p0&&!p1)ch.push('등록한 차('+S.me.plate+')를 지워요. 주차 기능이 꺼져요.');else if(p0&&p1&&p0!==p1)ch.push('차 번호: '+S.me.plate+' → '+D.plate.trim());if(ch.length){confirmBox(mv?'사는 곳을 바꿀까요?':'이대로 바꿀까요?',ch.join('\n\n'),'바꾸기',function(){D.mvOk=true;ctai.querySelector('.btn').click();});return;}}
 var bl=D.addr.trim(),un=(D.unit||'').trim(),firstReg=!S.places.some(function(x){return x.name===bl;});if(firstReg)S.places.push({name:bl,n:1});var wasM=S.role==='manager';S.role=D.mgr?'manager':'resident';if(D.mgr&&!wasM){S.newMgr=true;E.on=false;}if(!D.mgr)S.newMgr=false;
 S.me={addr:bl+(un?' '+un:''),bldg:bl,unit:un,bname:D.bname||'',bid:D.addrOkFor===bl?(D.bid||''):(S.me&&S.me.bldg===bl&&S.me.bid||''),bnew:D.addrOkFor===bl&&!!D.bnew,bmode:D.binfo&&D.binfoFor===bl&&!D.binfo.exists?(D.bmode||'approve'):(S.me&&S.me.bldg===bl&&S.me.bmode||''),apos:D.apos&&D.aposFor===bl?D.apos:null,mgr:!!D.mgr,plate:D.nocar?'':D.plate.trim(),nocar:!!D.nocar,tel:D.tel.trim(),out:D.out,inn:D.inn,share:D.share,sh:D.sh?{out:D.sh.out!==false,inn:D.sh.inn!==false,tel:D.sh.tel!==false,ho:D.sh.ho!==false}:null,home:D.home||null,floor:(S.me&&S.me.bldg===bl&&S.me.floor)||unitHo(un).floor,ho:(S.me&&S.me.bldg===bl&&S.me.ho)||unitHo(un).ho,wk:D.wk||{use:false,out:'10:00'},days:(function(){if(D.perDay&&D.dd)return D.dd.map(function(d){return{use:!!d.use,out:d.out};});var o=S.me,od=o&&o.days&&o.days.length===7?o.days:null,w=D.wk||{use:false,out:'10:00'},a=[];for(var k=0;k<7;k++){var we=k===0||k===6,nw=we?{use:!!w.use,out:w.out||'10:00'}:{use:true,out:D.out};if(od){var ow=o.wk||{use:false,out:'10:00'},ch=we?(ow.use!==w.use||ow.out!==w.out):(o.out!==D.out);a.push(ch?nw:{use:!!od[k].use,out:od[k].out});}else a.push(nw);}return a;})()};if(S.me.nocar){S.parked=false;S.behind=null;S.mySlot=null;}
 var was=editing;if(!editing)S.parked=false;save();bgApply(false).then(function(){save();});draftClear();D=null;step=0;editing=false;go(was?'me':'home');}));}
@@ -2309,7 +2312,7 @@ if(scr==='nwrite'||scr==='nview'){N=null;go('notice');return;}
 if(scr==='rwrite'){RQ=null;go('req');return;}
 if(scr==='hview'||scr==='hwrite'){HW=null;go('help');return;}
 if(scr==='vwrite'){VW=null;go('vendor');return;}
-if(scr==='reg'){editing=false;D=null;step=0;go('me');return;}
+if(scr==='reg'){if(regBack)regBack();else{editing=false;D=null;step=0;go('me');}return;}
 if(scr==='lot'&&E.on){E.on=false;E.sel=null;E.merge=[];render();return;}
 if(scr!=='home'){VS=null;EV=null;FE=null;PW2=null;AL=null;CKF=null;BF=null;MH=null;go('home');return;}
 askExit();}
