@@ -1386,7 +1386,7 @@ var on=c.key===S.behind,b=carTile(c.out==='24:00'?'안 나감':(c.out||'모름')
 if(lst.length&&meAt===lst.length&&anyT)cg.append(meRow());if(!anyT)cg.prepend(meRow());g2.append(cg);
 if(pk){var pr=el('div','cpick'),pd=el('div');pd.append(el('div','t','내 앞차 · '+pk.pl),el('div','s',[pk.out==='24:00'?'오늘 안 나감':pk.out?pk.out+' 출차':'출차 시간 모름',pk.inn?'저녁 '+pk.inn+' 입차':'',pk.nt,pk.tel].filter(Boolean).join(' · ')));pr.append(pd);if(pk.tel)pr.append(telLink(pk.tel,'전화'));g2.append(pr);
 
-else if(pk.sv&&pk.nt==='공유 안 함')g2.append(el('p','msg','이 이웃은 출차 시간을 공유하지 않았어요.'));}
+if(pk.sv&&pk.nt==='공유 안 함')g2.append(el('p','msg','이 이웃은 출차 시간을 공유하지 않았어요.'));}
 var lg=el('div','clg');[['warn','나보다 먼저'],['ok','나보다 늦게'],['none','시간 모름']].forEach(function(x){var e=el('span','k-'+x[0]);e.append(el('i'),x[1]);lg.append(e);});g2.append(lg);
 
 g2.append(el('p','msg gnote','왼쪽부터 빨리 나가는 순서예요. 차를 누르면 내 앞차로 표시되고 전체 번호가 보여요.'+(sbNote()?' '+sbNote():'')));var fc=g1.querySelector('.crow');if(fc)g1.insertBefore(g2,fc);else g1.append(g2);}
