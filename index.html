@@ -496,13 +496,14 @@ div.ct{cursor:default}
 .tml.inl{border-top:1px solid var(--line);padding-top:14px;margin-top:2px}.tml.inl .gt2{font-size:14px;font-weight:700;margin-bottom:6px}.tml.inl .msg{padding:0 0 12px}
 .chip.dev{background:#FFF1D6;color:#8A5A00;border-radius:999px;padding:4px 10px;font-weight:700}
 .pcov{position:fixed;inset:0;z-index:60;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}.pch{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:16px}.pch .btn2{width:auto;padding:0 16px}.pcb{flex:1;min-height:0;position:relative}.pcb .msg{padding:20px 16px}
-.pinmap{height:170px;border-radius:14px;overflow:hidden;margin:10px 0 6px;background:var(--nb)}.pinmap[hidden]{display:none}
+.pinmap{isolation:isolate;z-index:0;height:170px;border-radius:14px;overflow:hidden;margin:10px 0 6px;background:var(--nb)}.pinmap[hidden]{display:none}
 .dayrow{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}.gt+.dayrow{border-top:0}.dayrow b{width:56px;font-size:15px;font-weight:600}.dayrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}.dayrow .off{flex:1;color:var(--mut);font-size:14px}.dayrow.tdy b{color:#0A76C6}
 .shl{margin:6px 0 4px}.shr{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}.shl .lab+.shr{border-top:0}.shr b{font-size:14px;font-weight:700}.shr b.on{color:#0F6B3C}.shr b.off{color:var(--mut);font-weight:500}.shr b.na{color:var(--mut);font-weight:400}
 .wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}.wkc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:10px;background:var(--page);font-size:11.5px;font-variant-numeric:tabular-nums;min-width:0}.wkc b{font-size:12px;font-weight:700}.wkc.off span{color:var(--mut);font-size:10.5px;letter-spacing:-.05em}.wkc.tdy{background:var(--tint);box-shadow:inset 0 0 0 1.5px #0A76C6}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;border-top:1px solid var(--line);padding:8px 0}.prow .t{font-size:15px;font-weight:700}.prow .s{font-size:13px;color:var(--sub)}.pbt{display:flex;gap:6px;flex:none}.pbt .btn,.pbt .btn2{width:auto;min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .mgsel{margin:0 0 20px}.mgsel .lab{margin-bottom:8px}.mgsel .msg{margin-top:10px}
 .dreg{margin:4px 0 8px}.dreg .dayrow:first-child{border-top:0}
+.shsw{border-top:1px solid var(--line);padding:6px 0;min-height:52px}.shsw .t,.shsw>div>div:first-child{font-size:15px}
 </style>
 <style>/* required styles */
 
@@ -1205,8 +1206,9 @@ if(a&&a.rt)return sbReq('/auth/v1/token?grant_type=refresh_token',{refresh_token
 return sbReq('/auth/v1/signup',{}).then(function(j){S.sb=null;return sbStore(j).at;});}
 function devOn(){return!!(S&&S.dev&&S.dev.on&&S.dev.code);}
 function sbAddr(){if(!S||!S.me)return'';if(devOn())return'__dev__ '+S.dev.code;return String(S.me.bldg||S.me.addr||'').trim();}
+function shOf(m){m=m||S.me||{};var h=m.sh||{},on=!!m.share;return{out:on&&h.out!==false,inn:on&&h.inn!==false,tel:on&&h.tel!==false,ho:on&&h.ho!==false};}
 function sbMine(){var m=S.me,t=S.today,d=new Date(),td=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),on=!!(t&&t.d===d.toDateString()),w=wkOf();
-return{plate:m.nocar?'':(m.plate||''),nocar:!!m.nocar,tel:m.share?(m.tel||''):'',share:!!m.share,out_time:m.out||'07:30',in_time:m.inn||'19:00',wk_use:!!w.use,wk_out:w.out||'10:00',days:daysOf(),floor:m.floor||0,ho:m.ho||0,parked:!!S.parked&&!m.nocar,today_date:on?td:null,today_out:on&&!t.off?(t.out||null):null,today_off:on&&!!t.off};}
+var sh=shOf(m);return{plate:m.nocar?'':(m.plate||''),nocar:!!m.nocar,tel:sh.tel?(m.tel||''):'',share:!!m.share,sh_out:sh.out,sh_in:sh.inn,out_time:m.out||'07:30',in_time:m.inn||'19:00',wk_use:!!w.use,wk_out:w.out||'10:00',days:daysOf(),floor:sh.ho?(m.floor||0):0,ho:sh.ho?(m.ho||0):0,parked:!!S.parked&&!m.nocar,today_date:on?td:null,today_out:on&&!t.off?(t.out||null):null,today_off:on&&!!t.off};}
 function sbApply(rows){var old={},seen={},nb=[];(S.nb||[]).forEach(function(n){old[n.p4]=n;});
 (rows||[]).forEach(function(r){var pl=String(r.plate||'').trim(),p4=pl.replace(/\s/g,'').slice(-4);if(!p4||seen[p4])return;seen[p4]=1;
 nb.push({p4:p4,plate:pl,share:!!r.share,out:r.share?(r.out_time||''):'',tel:r.share?(r.tel||''):'',ho:r.share?(r.ho||0):0,inn:r.share&&r.in_time?String(r.in_time).slice(0,5):'',days:r.share&&r.days&&r.days.length===7?r.days:null,slot:old[p4]&&old[p4].sv?old[p4].slot||null:null,sv:true});});
@@ -1243,7 +1245,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 20:57';
+var BUILD='12-19 21:02';
 var VHOLD=false; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1538,14 +1540,20 @@ c.append(swRow('요일별로 자세히 설정','주말에도 차를 쓰거나 �
 if(D.perDay&&D.dd){var dg=el('div','dreg'),ab=el('div','grid2');ab.append(btn('btn2','평일 한 번에 설정',function(){[1,2,3,4,5].forEach(function(k){D.dd[k]={use:true,out:D.out};});render();}),btn('btn2','매일 한 번에 설정',function(){for(var k=0;k<7;k++)D.dd[k]={use:true,out:D.out};render();}));c.append(el('div','lab','한 번에 설정하기'),field('한 번에 넣을 출차 시간','time',D.out,'',function(v){if(v)D.out=v;}),ab,el('p','msg','위 시간이 한꺼번에 들어가요. 그다음 다른 요일만 고치면 돼요.'));[1,2,3,4,5,6,0].forEach(function(k){var d=D.dd[k],r=el('div','dayrow'),nm=el('b',null,DN[k]+'요일'),ti=el('input'),sw=el('button','sw');ti.type='time';ti.value=d.out;ti.disabled=!d.use;ti.setAttribute('aria-label',DN[k]+'요일 출차 시간');ti.addEventListener('change',function(){if(ti.value)D.dd[k]={use:true,out:ti.value};});sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(!!d.use));sw.setAttribute('aria-label',DN[k]+'요일에 차를 써요');sw.append(el('i'));sw.addEventListener('click',function(){D.dd[k]={use:!d.use,out:d.out};render();});r.append(nm,d.use?ti:el('span','off','안 나가요'),sw);dg.append(r);});c.append(dg,el('p','msg','스위치를 끄면 그 요일은 "안 나가요"로 표시돼요.'),field('저녁 입차 시간','time',D.inn,'',function(v){D.inn=v;}));}
 else c.append(el('p','msg',D.wk&&D.wk.use?'토·일요일은 '+D.wk.out+'에 나가는 걸로 돼 있어요. 바꾸려면 맨 위의 "요일별로 자세히 설정"를 켜 주세요.':'토·일요일은 "안 나가요"로 들어가요. 주말에도 차를 쓰면 맨 위의 "요일별로 자세히 설정"를 켜서 토·일요일을 켜 주세요.'));
 c.append(el('p','msg','가입한 뒤에도 내 정보의 "요일별 출차"에서 바꿀 수 있어요.'));}
-if(step===3){c.append(swRow('이웃에게 내 정보 공유','끄면 아래 정보가 이웃에게 안 보여요',!!D.share,function(v){D.share=v;render();}));
-var sl=el('div','shl');sl.append(el('div','lab','같은 건물의 인증된 이웃에게'));(D.nocar?[['전화번호',D.tel.trim()?D.share:null],['호수',D.share]]:[['차 번호 (주차 중일 때)',true,'항상'],['출차 시간',D.share],['입차 시간',D.share],['전화번호',D.tel.trim()?D.share:null],['호수',D.share]]).forEach(function(x){var r=el('div','shr');r.append(el('span',null,x[0]),el('b',x[1]===null?'na':x[1]?'on':'off',x[1]===null?'입력 안 함':x[1]?(x[2]?'항상 보여요':'보여요'):'안 보여요'));sl.append(r);});
+if(step===3){c.append(swRow('이웃에게 내 정보 공유','끄면 아래 정보가 모두 이웃에게 안 보여요. 켜면 항목마다 따로 고를 수 있어요',!!D.share,function(v){D.share=v;render();}));
+if(!D.sh)D.sh={out:true,inn:true,tel:true,ho:true};
+var sl=el('div','shl');sl.append(el('div','lab','같은 건물의 인증된 이웃에게'));
+(function(){function fix(lbl,txt,cls){var r=el('div','shr');r.append(el('span',null,lbl),el('b',cls,txt));sl.append(r);}
+function item(k,lbl,sub){if(!D.share){fix(lbl,'안 보여요','off');return;}var w=swRow(lbl,sub,D.sh[k]!==false,function(v){D.sh[k]=v;w.querySelector('.sw').setAttribute('aria-checked',String(v));});w.classList.add('shsw');sl.append(w);}
+if(!D.nocar){fix('차 번호 (주차 중일 때)','항상 보여요','on');item('out','출차 시간','아침에 나가는 시간과 요일별 시간');item('inn','입차 시간','저녁에 들어오는 시간');}
+if(D.tel.trim())item('tel','전화번호',D.tel.trim());else fix('전화번호','입력 안 함','na');
+item('ho','호수','우리 집 층·호수');})();
 c.append(sl,el('p','msg',D.nocar?'공유는 내 정보에서 언제든 바꿀 수 있어요.':'차 번호는 이웃이 어느 차 뒤에 댈지 알아야 해서 주차 중에는 항상 보여요. 공유는 내 정보에서 언제든 바꿀 수 있어요.'),D.nocar?row('차 없음',D.addr.trim(),['확인','ok']):row(D.plate.trim(),'출차 '+D.out+' · 입차 '+D.inn,['확인','ok']));}
 view.append(c,er);
 cta.hidden=false;ctai.append(btn('btn',step===3?(editing?'저장하기':'등록하기'):'다음',function(){var e=check();if(e)return er.textContent=e;
 if(step<3){step++;if(step===2&&D.nocar)step=3;render();return;}
 var bl=D.addr.trim(),un=(D.unit||'').trim(),firstReg=!S.places.some(function(x){return x.name===bl;});if(firstReg)S.places.push({name:bl,n:1});var wasM=S.role==='manager';S.role=D.mgr?'manager':'resident';if(D.mgr&&!wasM){S.newMgr=true;E.on=false;}if(!D.mgr)S.newMgr=false;
-S.me={addr:bl+(un?' '+un:''),bldg:bl,unit:un,bname:D.bname||'',apos:D.apos&&D.aposFor===bl?D.apos:null,mgr:!!D.mgr,plate:D.nocar?'':D.plate.trim(),nocar:!!D.nocar,tel:D.tel.trim(),out:D.out,inn:D.inn,share:D.share,home:D.home||null,floor:S.me&&S.me.floor||0,ho:S.me&&S.me.ho||0,wk:D.wk||{use:false,out:'10:00'},days:(function(){if(D.perDay&&D.dd)return D.dd.map(function(d){return{use:!!d.use,out:d.out};});var o=S.me,od=o&&o.days&&o.days.length===7?o.days:null,w=D.wk||{use:false,out:'10:00'},a=[];for(var k=0;k<7;k++){var we=k===0||k===6,nw=we?{use:!!w.use,out:w.out||'10:00'}:{use:true,out:D.out};if(od){var ow=o.wk||{use:false,out:'10:00'},ch=we?(ow.use!==w.use||ow.out!==w.out):(o.out!==D.out);a.push(ch?nw:{use:!!od[k].use,out:od[k].out});}else a.push(nw);}return a;})()};if(S.me.nocar){S.parked=false;S.behind=null;S.mySlot=null;}
+S.me={addr:bl+(un?' '+un:''),bldg:bl,unit:un,bname:D.bname||'',apos:D.apos&&D.aposFor===bl?D.apos:null,mgr:!!D.mgr,plate:D.nocar?'':D.plate.trim(),nocar:!!D.nocar,tel:D.tel.trim(),out:D.out,inn:D.inn,share:D.share,sh:D.sh?{out:D.sh.out!==false,inn:D.sh.inn!==false,tel:D.sh.tel!==false,ho:D.sh.ho!==false}:null,home:D.home||null,floor:S.me&&S.me.floor||0,ho:S.me&&S.me.ho||0,wk:D.wk||{use:false,out:'10:00'},days:(function(){if(D.perDay&&D.dd)return D.dd.map(function(d){return{use:!!d.use,out:d.out};});var o=S.me,od=o&&o.days&&o.days.length===7?o.days:null,w=D.wk||{use:false,out:'10:00'},a=[];for(var k=0;k<7;k++){var we=k===0||k===6,nw=we?{use:!!w.use,out:w.out||'10:00'}:{use:true,out:D.out};if(od){var ow=o.wk||{use:false,out:'10:00'},ch=we?(ow.use!==w.use||ow.out!==w.out):(o.out!==D.out);a.push(ch?nw:{use:!!od[k].use,out:od[k].out});}else a.push(nw);}return a;})()};if(S.me.nocar){S.parked=false;S.behind=null;S.mySlot=null;}
 var was=editing;if(!editing)S.parked=false;save();bgApply(false).then(function(){save();});draftClear();D=null;step=0;editing=false;go(was?'me':'home');}));}
 
 function tmp(){
@@ -1957,7 +1965,7 @@ BF=null;save();render();toast('건물 구조를 저장했어요');}),el('p','msg
 return g;}
 function dOf(x){return new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));}
 var MH=null;
-function shareNote(){return S.me.share?'정보 공유가 켜져 있어서, 같은 건물 이웃의 주차 목록에 우리 집 호수가 보여요. "내 등록 정보 수정"에서 끄면 나만 봐요.':'정보 공유가 꺼져 있어서 우리 집 호수는 나만 볼 수 있어요.';}
+function shareNote(){return shOf().ho?'정보 공유가 켜져 있어서, 같은 건물 이웃의 주차 목록에 우리 집 호수가 보여요. "내 등록 정보 수정"에서 끄면 나만 봐요.':'정보 공유가 꺼져 있어서 우리 집 호수는 나만 볼 수 있어요.';}
 function homeLabel(){var B=bld(),m=S.me;if(B&&B.single)return'독채';return m.ho?Math.floor(m.ho/100)+'층 '+m.ho+'호':m.floor?m.floor+'층':'';}
 function myHomeBox(){var B=bld(),FL=floorList(),m=S.me,g=grp('우리 집');
 if(B&&B.single){g.append(el('p','msg','독채로 설정된 건물이에요. 층과 호수를 고르지 않아도 돼요.'));return g;}
