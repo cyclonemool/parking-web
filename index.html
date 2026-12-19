@@ -482,7 +482,7 @@ div.cr{cursor:default}
 .cr.k-me{background:var(--tint);margin:2px -10px;padding:7px 10px;width:auto}
 .cr[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0A76C6;margin:2px -10px;padding:7px 10px;width:calc(100% + 20px)}
 /* v16 나가는 순서: 가로 5대씩 */
-.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;padding:2px 0 6px}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 0;padding:2px 0 6px}
 .ct{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:12px;min-width:0;min-height:74px}
 div.ct{cursor:default}
 .ct .ctm{font-size:13px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}.ct .ctm.tx{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:-.05em}
@@ -506,7 +506,7 @@ div.ct{cursor:default}
 .shsw{border-top:1px solid var(--line);padding:6px 0;min-height:52px}.shsw .t,.shsw>div>div:first-child{font-size:15px}
 .pvm{margin-top:6px;color:var(--acc2)}
 .cfr{font-size:10px;font-weight:700;color:var(--sub);line-height:1;margin-bottom:-1px}
-.cpl{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}.cpl small{font-size:10px;font-weight:600;color:var(--sub);letter-spacing:0}.cpl b{font-weight:inherit}
+.ct .cpl{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap;font-size:12.5px;padding:0 3px}.cpl small{font-size:10px;font-weight:600;color:var(--sub);letter-spacing:-.3px}.cpl b{font-weight:inherit}
 </style>
 <style>/* required styles */
 
@@ -1249,7 +1249,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 22:17';
+var BUILD='12-19 22:19';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
