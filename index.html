@@ -1494,7 +1494,7 @@ if(step===1&&!D.nocar&&!/^\d{2,3}[가-힣]\s?\d{4}$/.test(D.plate.trim()))return
 if(step===2&&!D.nocar&&(!D.out||!D.inn))return'출차·입차 시간을 입력해 주세요.';
 return'';}
 var QS=['어디에 사시나요?','어떤 차를 타시나요?','아침에 보통 몇 시에 나가시나요?','이웃과 정보를 공유할까요?'];
-var SUBS=['주소를 고르고, 건물에서 내 위치로 인증해 주세요.','주차된 차 목록에 차 번호가 보여요. 차가 없으면 아래에서 켜 주세요.','평일 기준이에요. 바뀌는 날은 "오늘 출차"에서 바꾸면 돼요.','공유를 끄면 이웃에게 내 정보가 보이지 않아요.'];
+var SUBS=['주소를 고르고, 건물에서 내 위치로 인증해 주세요.','주차된 차 목록에 차 번호가 보여요. 차가 없으면 아래 스위치를 꺼 주세요.','평일 기준이에요. 바뀌는 날은 "오늘 출차"에서 바꾸면 돼요.','공유를 끄면 이웃에게 내 정보가 보이지 않아요.'];
 var SLOTS=['06:00','06:30','07:00','07:30','08:00','08:30','09:00','09:30'];
 function reg(){
 if(!D){D=Object.assign({addr:'',unit:'',plate:'',tel:'',out:'07:30',inn:'19:00',share:true,home:null,skip:false,nocar:false,wk:{use:false,out:'10:00'}},S.me||{});if(D.mgr===undefined)D.mgr=!!S.me&&S.role==='manager';if(S.me&&S.me.bldg)D.addr=S.me.bldg;}
@@ -1521,7 +1521,7 @@ var sb=btn('link','나중에 인증하기',function(){D.skip=true;st.className='
 c.append(el('div','lab','거주 인증'),el('p','msg','건물에 있을 때 눌러 주세요. 거주 인증은 꼭 받아야 해요. 이 건물 위치와 300m 안이면 인증되고, 인증된 이웃끼리만 서로의 차가 보여요.'),btn('btn2','내 위치로 인증',function(){st.className='msg';st.textContent='위치를 확인하는 중이에요…';
 getPos().then(function(p){D.home=p;D.skip=false;st.textContent='지금 위치를 찍었어요. 이 위치로 인증하고 집 위치로 저장해요.';sb.hidden=true;pin(p);})
 .catch(function(){st.className='msg err';st.textContent='위치를 받지 못했어요. 위치 권한을 허용해 주세요. 나중에 해도 되지만 7일 안에는 인증해야 해요.';sb.hidden=false;});}),pm,st,sb);if(D.home)setTimeout(function(){if(pm.isConnected)pin(D.home);},0);}
-if(step===1)c.append(swRow('차가 없어요','주차 기능 없이 공지·민원·이웃 소식만 써요',!!D.nocar,function(v){D.nocar=v;if(v)D.plate='';render();}),D.nocar?el('p','msg','차가 생기면 내 정보에서 언제든 등록할 수 있어요.'):field('내 차량 번호 (전체)','text',D.plate,'12가 3456',function(v){D.plate=v;}),field('내 전화번호 (선택)','tel',D.tel,'010-0000-0000',function(v){D.tel=v;}));
+if(step===1)c.append(swRow('차가 있어요','끄면 주차 기능 없이 공지·민원·이웃 소식만 써요',!D.nocar,function(v){D.nocar=!v;if(!v)D.plate='';render();}),D.nocar?el('p','msg','차가 생기면 내 정보에서 언제든 등록할 수 있어요.'):field('내 차량 번호 (전체)','text',D.plate,'12가 3456',function(v){D.plate=v;}),field('내 전화번호 (선택)','tel',D.tel,'010-0000-0000',function(v){D.tel=v;}));
 if(step===2){var g=el('div','grid2'),ti=null;
 SLOTS.forEach(function(t){var b=btn('opt',t,function(){D.out=t;render();});b.setAttribute('aria-pressed',String(D.out===t));g.append(b);});
 c.append(g,field('출차 시간 직접 입력','time',D.out,'',function(v){D.out=v;}),field('저녁 입차 시간','time',D.inn,'',function(v){D.inn=v;}),swRow('주말에도 차를 써요','끄면 토·일요일은 "안 나가요"로 표시돼요',!!D.wk.use,function(v){D.wk={use:v,out:D.wk.out};render();}));if(D.wk.use)c.append(field('주말 출차 시간','time',D.wk.out,'',function(v){D.wk={use:true,out:v||'10:00'};}));c.append(el('p','msg','요일마다 다르게 하려면 가입한 뒤 내 정보의 "요일별 출차"에서 바꿀 수 있어요.'));}
