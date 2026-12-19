@@ -513,6 +513,7 @@ div.ct{cursor:default}
 .ct.ghost{opacity:.9}.ct.ghost .cgl{font-size:11px;color:var(--mut);line-height:19px}
 .mbox.apop{max-width:360px;text-align:left;gap:12px;max-height:86vh;overflow:auto;padding:22px 18px 16px}.apop .big{font-size:19px;font-weight:800}.apop p{margin:0;font-size:13.5px;line-height:1.5;color:var(--sub)}.aplist{display:flex;flex-direction:column;gap:8px}.aplist .popt{width:100%;min-height:58px;padding:8px 14px}.apnew{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.apnew .t{font-size:15px;font-weight:700}.apnew .opt{white-space:nowrap;padding:0 10px;font-size:14.5px}.apnew .btn{margin:4px 0 0}.bsum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tint);border-radius:14px;padding:12px 14px;margin-bottom:18px}.bsum .t{font-size:15px;font-weight:700}.bsum .s{font-size:12.5px;color:var(--acc2);margin-top:2px}.bsum .link{flex:none;width:auto;margin:0;white-space:nowrap}
 .apnew[hidden]{display:none}.aplist .apadd{border-style:dashed}.aplist .apadd .t{color:var(--pri)}
+.shsw.dis{opacity:.5}.shsw.dis .sw{cursor:default}.shr.dis{opacity:.5}
 </style>
 <style>/* required styles */
 
@@ -1255,7 +1256,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 23:49';
+var BUILD='12-19 23:59';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1581,10 +1582,11 @@ if(step===3){c.append(swRow('이웃에게 내 정보 공유','끄면 아래 정�
 if(!D.sh)D.sh={out:true,inn:true,tel:true,ho:true};
 var sl=el('div','shl');sl.append(el('div','lab','같은 건물의 인증된 이웃에게'));
 (function(){function fix(lbl,txt,cls){var r=el('div','shr');r.append(el('span',null,lbl),el('b',cls,txt));sl.append(r);}
-function item(k,lbl,sub){if(!D.share){fix(lbl,'안 보여요','off');return;}var w=swRow(lbl,sub,D.sh[k]!==false,function(v){D.sh[k]=v;w.querySelector('.sw').setAttribute('aria-checked',String(v));});w.classList.add('shsw');sl.append(w);}
-if(!D.nocar){fix('차 번호 (주차 중일 때)','항상 보여요','on');item('out','출차 시간','아침에 나가는 시간과 요일별 시간');item('inn','입차 시간','저녁에 들어오는 시간');}
-if(D.tel.trim())item('tel','전화번호',D.tel.trim());else fix('전화번호','입력 안 함','na');
-item('ho','호수','우리 집 층·호수');})();
+function item(k,lbl,sub,why){var dis=!D.share||!!why,w=swRow(lbl,why||(D.share?sub:'전체 공유가 꺼져 있어요'),!dis&&D.sh[k]!==false,function(v){D.sh[k]=v;}),b=w.querySelector('.sw');w.classList.add('shsw');if(dis){w.classList.add('dis');b.disabled=true;b.setAttribute('aria-disabled','true');}sl.append(w);}
+var cr=el('div','shr');cr.append(el('span',null,'차 번호 (주차 중일 때)'),el('b',D.nocar?'na':'on',D.nocar?'차가 없어요':'항상 보여요'));if(D.nocar)cr.classList.add('dis');sl.append(cr);
+item('out','출차 시간','아침에 나가는 시간과 요일별 시간',D.nocar?'차가 없어요':'');item('inn','입차 시간','저녁에 들어오는 시간',D.nocar?'차가 없어요':'');
+item('tel','전화번호',D.tel.trim(),D.tel.trim()?'':'전화번호를 안 적었어요');
+item('ho','호수','우리 집 층·호수',unitHo(D.unit).ho||unitHo(D.unit).floor||(S.me&&(S.me.ho||S.me.floor))?'':'동·호수를 안 적었어요');})();
 c.append(sl,el('p','msg',D.nocar?'공유는 내 정보에서 언제든 바꿀 수 있어요.':'차 번호는 이웃이 어느 차 뒤에 댈지 알아야 해서 주차 중에는 항상 보여요. 공유는 내 정보에서 언제든 바꿀 수 있어요.'),D.nocar?row('차 없음',D.addr.trim(),['확인','ok']):row(D.plate.trim(),'출차 '+D.out+' · 입차 '+D.inn,['확인','ok']));}
 view.append(c,er);
 cta.hidden=false;ctai.append(btn('btn',step===3?(editing?'저장하기':'등록하기'):'다음',function(){var e=check();if(e)return er.textContent=e;
