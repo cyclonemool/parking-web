@@ -1248,7 +1248,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 22:15';
+var BUILD='12-19 22:16';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1372,7 +1372,7 @@ r.setAttribute('aria-label',(k==='me'?'내 차 ':'')+pl+', '+(/^\d/.test(tm)?tm+
 function carTile(tm,k,pl,tag,fn,dup){var K={ok:['#DDF7E8','#1FA971'],warn:['#FFEAD5','#F08C2E'],none:['#EEF1F4','#9AA4AF'],me:['#D6ECFB','#0A76C6']}[k]||['#EEF1F4','#9AA4AF'];
 var r=el(fn?'button':'div','ct k-'+k),p4=String(pl).replace(/\s/g,'').slice(-4),cv=el('span','cv');if(fn){r.type='button';r.addEventListener('click',fn);}
 cv.innerHTML='<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M3 23v-7c0-2 1-3 3-3l7-1 6-7c1-1 2-2 4-2h18c2 0 3 1 4 2l6 7 8 2c2 0 3 2 3 4v5z" fill="'+K[0]+'" stroke="'+K[1]+'" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="24" r="4.5" fill="#fff" stroke="'+K[1]+'" stroke-width="2"/><circle cx="48" cy="24" r="4.5" fill="#fff" stroke="'+K[1]+'" stroke-width="2"/></svg>';
-r.append(el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv);if(dup){var fr=String(pl).replace(/\s/g,'').slice(0,-4);if(fr)r.append(el('span','cfr',fr));}r.append(el('span','cpl',p4));if(k==='me')r.append(el('span','cme','내 차'));
+r.append(el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv);var fr=String(pl).replace(/\s/g,'').slice(0,-4);if(fr)r.append(el('span','cfr',fr));r.append(el('span','cpl',p4));if(k==='me')r.append(el('span','cme','내 차'));
 r.setAttribute('aria-label',(k==='me'?'내 차 ':'')+pl+', '+(/^\d/.test(tm)?tm+' 출차':tm==='모름'?'출차 시간 모름':'오늘 안 나감')+(k!=='me'?', '+tag:''));return r;}
 function tmEl(t,k){var w=el('span','tmc t-'+k);w.append(el('b',null,t||'모름'),el('i'));return w;}
 if(S.parked){var g2=el('div','tml inl');g2.append(el('div','gt2','나가는 순서 · 주차된 차 '+cars.length+'대'));
