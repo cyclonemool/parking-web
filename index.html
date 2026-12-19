@@ -199,10 +199,10 @@ canvas.lot{border:0;border-radius:16px;box-shadow:var(--sh)}
 .swg{padding:6px 18px}
 .swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px}
 .swrow>div{flex:1;min-width:0}
-.sw{flex:none;position:relative;width:56px;height:34px;border:0;border-radius:17px;background:var(--bd);cursor:pointer;padding:0;transition:background-color .18s ease}
-.sw i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:transform .18s ease}
+.sw{flex:none;position:relative;width:44px;height:26px;border:0;border-radius:13px;background:var(--bd);cursor:pointer;padding:0;transition:background-color .18s ease}
+.sw::before{content:'';position:absolute;inset:-10px -6px}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:transform .18s ease}
 .sw[aria-checked=true]{background:#17A862}
-.sw[aria-checked=true] i{transform:translateX(22px)}
+.sw[aria-checked=true] i{transform:translateX(18px)}
 .sw:active{transform:none}
 .plist{display:flex;flex-direction:column;gap:8px}
 .popt{display:flex;align-items:center;min-height:60px;padding:8px 16px;width:100%}
@@ -1256,7 +1256,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-19 23:59';
+var BUILD='12-20 00:01';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
