@@ -1260,7 +1260,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 00:47';
+var BUILD='12-20 00:49';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1362,12 +1362,16 @@ var cars=[];
 S.nb.forEach(function(n){cars.push({key:'n'+n.p4,name:n.plate||n.p4,sub:n.share?(n.sv?'이웃 · ':'예시 이웃 · ')+(n.ho?n.ho+'호 · ':'')+'전화 '+n.tel:(n.sv?'이웃':'예시 이웃')+' · 정보 공유 안 함'+(S.notes[n.p4]?' · 내 메모: '+S.notes[n.p4]:''),st:stat(my,n.share?n.out:''),out:n.share?n.out:'',pl:n.plate||n.p4,nt:n.share?(n.ho?n.ho+'호':''):'공유 안 함',tel:n.share?n.tel:'',days:n.share?n.days||null:null,inn:n.share?n.inn||'':'',sv:!!n.sv});});
 S.temps.forEach(function(t){cars.push({key:'t'+t.p4,name:t.p4+' (임시)',sub:'내가 등록 · 나만 볼 수 있어요'+(t.home?' · 사는 곳 '+t.home:'')+(t.tel?' · 전화 '+t.tel:''),st:stat(my,t.out),out:t.out||'',pl:t.p4,nt:'임시 등록',tel:t.tel||''});});
 var ord={ok:0,none:1,warn:2};cars.sort(function(a,b){return ord[a.st[1]]-ord[b.st[1]];});
-var pick=null,best=null;cars.forEach(function(c){if(c.key===S.behind)pick=c;if(!best&&c.st[1]==='ok')best=c;});
-if(!S.parked){var e=el('div','hero'),hold=Date.now()<(S.autoHold||0);e.append(el('div','eyebrow','입차 전'),el('div','big',best?best.name+' 뒤에 대면 돼요':my==='24:00'?'안쪽 빈자리에 대 주세요':'빈자리에 대 주세요'),el('p','msg',(best?'나보다 늦게 나가는 차예요. ':'')+(autoOn()?(hold?'방금 출차 처리해서 30분 동안은 자동 입차를 쉬어요. 도착하면 직접 눌러 주세요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 아래 버튼을 눌러 주세요.')),btn('btn','입차했어요',arrive));g1.append(e);}
+var pick=null,best=null,bestDay=null,nx=null;cars.forEach(function(c){if(c.key===S.behind)pick=c;if(!best&&c.st[1]==='ok'&&my!=='24:00')best=c;});
+if(my==='24:00'){var dz=daysOf(),t0=new Date().getDay();for(var q=1;q<=6&&!nx;q++){var dq=(t0+q)%7;if(dz[dq]&&dz[dq].use)nx={d:dq,q:q,out:dz[dq].out};}
+if(nx){var outOn=function(c,dd){if(dd===t0)return c.out||'';if(c.days&&c.days[dd])return c.days[dd].use?String(c.days[dd].out||'').slice(0,5):'24:00';return'';};
+cars.forEach(function(c){if(best)return;for(var k=0;k<nx.q;k++){if(outOn(c,(t0+k)%7)!=='24:00')return;}var o=outOn(c,nx.d);if(o&&o>nx.out){best=c;bestDay=nx.d;}});}}
+var bmsg=bestDay===null?'나보다 늦게 나가서 아침에 차를 안 빼도 돼요.':'오늘은 이 차도 안 나가고, '+DN[bestDay]+'요일에도 나보다 늦게 나가요.';
+if(!S.parked){var e=el('div','hero'),hold=Date.now()<(S.autoHold||0);e.append(el('div','eyebrow','입차 전'),el('div','big',best?best.name+' 뒤에 대면 돼요':my==='24:00'?'안쪽 빈자리에 대 주세요':'빈자리에 대 주세요'),el('p','msg',(best?bmsg+' ':nx?'다음에 나가는 '+DN[nx.d]+'요일 '+nx.out+'보다 늦게 나가는 차를 못 찾았어요. ':'')+(autoOn()?(hold?'방금 출차 처리해서 30분 동안은 자동 입차를 쉬어요. 도착하면 직접 눌러 주세요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 아래 버튼을 눌러 주세요.')),btn('btn','입차했어요',arrive));g1.append(e);}
 else{
 var h=el('div','hero');
-if(best){var more=cars.filter(function(c){return c.st[1]==='ok';}).length-1;h.append(el('div','eyebrow','오늘 내 자리'),el('div','big',best.name+' 뒤에 대면 돼요'),el('p','msg','나보다 늦게 나가서 아침에 차를 안 빼도 돼요.'+(more>0?' 이 차 말고도 초록색 차 '+more+'대 뒤는 괜찮아요.':'')));}
-else if(my==='24:00'){h.append(el('div','eyebrow','오늘'),el('div','big','안쪽 빈자리에 대 주세요'),el('p','msg','오늘은 차를 안 써서, 다른 차를 막지 않는 안쪽이 좋아요.'),btn('btn','나갈 일이 생겼어요',function(){tm=null;go('today');}));}
+if(best){var more=cars.filter(function(c){return c.st[1]==='ok';}).length-1;h.append(el('div','eyebrow','오늘 내 자리'),el('div','big',best.name+' 뒤에 대면 돼요'),el('p','msg',bmsg+(more>0&&bestDay===null?' 이 차 말고도 초록색 차 '+more+'대 뒤는 괜찮아요.':'')));}
+else if(my==='24:00'){h.append(el('div','eyebrow','오늘'),el('div','big','안쪽 빈자리에 대 주세요'),el('p','msg',nx?'오늘은 차를 안 쓰고 '+DN[nx.d]+'요일 '+nx.out+'에 나가요. 그때까지 안 나가면서 나보다 늦게 나가는 차를 못 찾았어요. 다른 차를 막지 않는 안쪽이 좋아요.':'오늘은 차를 안 써서, 다른 차를 막지 않는 안쪽이 좋아요.'),btn('btn','나갈 일이 생겼어요',function(){tm=null;go('today');}));}
 else{h.append(el('div','eyebrow','오늘 내 자리'),el('div','big','빈자리에 대 주세요'),el('p','msg','나보다 늦게 나가는 차가 없어요. 다른 차 뒤에 대면 내가 먼저 나가야 해서, 빈자리나 맨 바깥쪽이 좋아요.'),btn('btn','오늘 출차 시간 바꾸기',function(){tm=null;go('today');}));}
 g1.append(h);}
 g1.append(crow('오늘 출차 변경',effLabel(),function(){tm=null;go('today');}),crow('미등록 차량 메모','앱에 없는 차를 나만 보게 적어 둬요',function(){go('tmp');}));
