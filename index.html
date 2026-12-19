@@ -1268,7 +1268,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 01:50';
+var BUILD='12-20 01:54';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -2003,7 +2003,8 @@ else view.append(el('p','msg','투표는 건물 관리인이 만들어요. 한 �
 var AL=null,AT=[['fire','화재·연기'],['gas','가스 냄새'],['water','침수·누수'],['person','수상한 사람'],['etc','기타']];
 function atName(c){for(var i=0;i<AT.length;i++)if(AT[i][0]===c)return AT[i][1];return'기타';}
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':fmtDate(t);}
-function sosLink(n,label){var a=el('a','btnr',label);a.href='tel:'+n;return a;}
+var SOSLOCK=true;/* 테스트 기간: 119·112 전화 잠금. 실제로 쓰기 전에 false로 바꿔야 해요. */
+function sosLink(n,label){if(SOSLOCK){var b=el('button','btnr',label);b.append(el('small',null,'잠김'));b.type='button';b.style.cssText='opacity:.55;flex-direction:column;gap:0;line-height:1.2;min-width:0;padding:6px 8px';b.lastChild.style.cssText='font-size:11px;font-weight:600';b.setAttribute('aria-label',label+', 테스트 중이라 잠겨 있어요');b.addEventListener('click',function(){toast('테스트 중이라 '+n+' 전화는 잠가 뒀어요. 실제로 급하면 전화 앱에서 직접 걸어 주세요.');});return b;}var a=el('a','btnr',label);a.href='tel:'+n;return a;}
 function confirmBox(title,sub,okLabel,fn){var m=el('div','modal cfm'),bx=el('div','mbox');bx.setAttribute('role','alertdialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-label',title);
 var g=el('div','grid2'),no=btn('btn2','취소',function(){m.remove();}),yes=btn('btnr',okLabel,function(){m.remove();fn();});yes.style.minHeight='50px';yes.style.borderRadius='12px';g.append(no,yes);
 bx.append(el('div','big',title),el('p',null,sub),g);m.append(bx);m.addEventListener('click',function(e){if(e.target===m)m.remove();});document.body.append(m);no.focus();}
