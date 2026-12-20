@@ -1372,7 +1372,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 18:53';
+var BUILD='12-20 18:57';
 var APPNO='';
 function verLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1433,7 +1433,8 @@ var em=el('span','em','\uD83D\uDC4D');em.setAttribute('aria-hidden','true');b.ap
 var LOGO='<rect x="1" y="1" width="102" height="102" rx="27" fill="#fff" stroke="#DCE3EA" stroke-width="2"/><path d="M23 53 52 28l29 25" fill="none" stroke="#0A76C6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="35" y="58" width="14" height="19" rx="4.500" fill="#0A76C6"/><rect x="55" y="58" width="14" height="19" rx="4.500" fill="#5CC6F7"/>';
 function logoEl(px){var w=el('span','lgm');w.innerHTML='<svg width="'+px+'" height="'+px+'" viewBox="0 0 104 104" aria-hidden="true">'+LOGO.replace(/hjg/g,'hjg'+px)+'</svg>';return w;}
 function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=verLabel();if(vl)b.append(el('span','bno',vl));return b;}
-function go(s){scr=s;flash='';render();}
+var HST=[],BACKING=false,TOPS=['home','people','lot','notice','me'];
+function go(s){if(!BACKING){if(TOPS.indexOf(s)>=0)HST=[];else{var hi=HST.indexOf(s);if(hi>=0)HST.length=hi;else if(scr!==s&&scr!=='splash'&&scr!=='reg'&&scr!=='_lock')HST.push(scr);}}scr=s;flash='';render();}
 
 function home(){
 if(S.role==='manager'&&!LITE){mhome();return;}
@@ -2311,7 +2312,7 @@ var HINTS={move:'요소를 눌러 고르고, 끌어서 옮겨요.',slot:'빈 곳
 function occ(id){if(S.mySlot===id)return{me:true};for(var i=0;i<S.nb.length;i++)if(S.nb[i].slot===id)return{n:S.nb[i]};return null;}
 function freeSlot(id){if(S.mySlot===id)S.mySlot=null;S.nb.forEach(function(n){if(n.slot===id)n.slot=null;});}
 function lot(){
-thead('주차장',hact(E.on?'편집 끝내기':'배치 편집',function(){E.on=!E.on;E.adv=false;E.sel=null;E.merge=[];E.tool='move';render();}));var LR=curLotRec(),L=LR.d;
+thead('주차장',hact(E.on?'편집 끝내기':'배치 편집',function(){E.on=!E.on;E.adv=E.on;E.sel=null;E.merge=[];E.tool='move';render();}));var LR=curLotRec(),L=LR.d;
 if(S.lots.length>1||E.on){var lc=el('div','tools');lc.setAttribute('role','group');lc.setAttribute('aria-label','주차장 고르기');S.lots.forEach(function(x){var b=btn('chipbtn',x.name,function(){S.lotId=x.id;E.sel=null;E.merge=[];save();render();});b.setAttribute('aria-pressed',String(x.id===LR.id));lc.append(b);});
 if(E.on)lc.append(btn('chipbtn','+ 주차장 추가',function(){addLot();E.sel=null;E.merge=[];save();render();toast('주차장을 추가했어요. 이름과 배치를 바꿔 보세요');}));view.append(lc);}
 var tools=el('div','tools'),cv=el('canvas','lot'),panel=el('div','grp lotp'),kp=el('div','grp'),lgd=el('div','legend');
@@ -2363,10 +2364,14 @@ tools.textContent='';tools.hidden=!(E.on&&E.adv);
 if(E.on&&E.adv)TOOLS.forEach(function(t){var b=btn('chipbtn',t[1],function(){E.tool=t[0];E.merge=[];E.sel=null;refresh();});b.setAttribute('aria-pressed',String(E.tool===t[0]));tools.append(b);});
 panel.textContent='';
 var s=E.sel&&E.sel.k==='slot'?L.slots[E.sel.i]:null;
+function quick(){if(!E.gr){E.gr=2;E.gc=5;}
+function stp(label,key,min,max){var r=el('div','stp'),d=el('div'),m=btn('','\u2212',function(){E[key]--;refresh();}),pl=btn('','+',function(){E[key]++;refresh();});m.disabled=E[key]<=min;pl.disabled=E[key]>=max;m.setAttribute('aria-label',label+' 줄이기');pl.setAttribute('aria-label',label+' 늘리기');d.append(m,el('b',null,String(E[key])),pl);r.append(el('span',null,label),d);return r;}
+panel.append(el('div','gt','빠르게 만들기'),stp('줄 수','gr',1,6),stp('한 줄에 몇 칸','gc',1,10),btn('btn',E.gr+'줄 × '+E.gc+'칸으로 그리기',function(){confirmBox('배치를 새로 그릴까요?',E.gr+'줄 × '+E.gc+'칸, 모두 '+E.gr*E.gc+'칸\n지금 배치와 이 주차장의 주차 등록은 지워져요.','새로 그리기',function(){genLot(L,E.gr,E.gc);E.sel=null;save();refresh();toast('주차장을 새로 그렸어요');});}),
+el('p','msg','줄 사이에는 차가 다니는 길이 자동으로 들어가요. 그린 뒤에 칸을 끌어서 옮기거나, 눌러서 이름을 바꿀 수 있어요.'));}
 if(E.on&&E.adv){panel.append(el('p','msg',HINTS[E.tool]));
 if(E.tool==='merge'&&E.merge.length>=2)panel.append(btn('btn','선택한 '+E.merge.length+'개 합치기',doMerge));
 if(s){panel.append(field('주차칸 이름','text',s.label,'A1',function(v){s.label=v;save();draw();}),el('div','lab','주차칸 종류'),optGrid([['general','일반'],['disabled','장애인'],['ev','전기차']],s.type,function(v){s.type=v;save();refresh();}));}
-panel.append(btn('link','간단히 편집으로 돌아가기',function(){E.adv=false;E.sel=null;E.merge=[];E.tool='move';render();}));
+if(E.tool==='move')quick();
 return;}
 if(E.on){
 if(s){panel.append(el('div','gt',s.label+' 칸'),field('칸 이름','text',s.label,'A1',function(v){s.label=v;save();draw();}),el('div','lab','칸 종류'),optGrid([['general','일반'],['disabled','장애인'],['ev','전기차']],s.type,function(v){s.type=v;save();refresh();},'grid3'));
@@ -2468,7 +2473,8 @@ var t=el('div','big','앱을 종료할까요?');t.id='exit-t';
 var g=el('div','grid2'),no=btn('btn2','취소',closeExit),yes=btn('btn sm','종료',exitApp);g.append(no,yes);
 bx.append(t,g);exitEl.append(bx);exitEl.addEventListener('click',function(e){if(e.target===exitEl)closeExit();});
 document.body.append(exitEl);no.focus();}
-function goBack(){
+function goBack(){BACKING=true;try{goBack0();}finally{BACKING=false;}}
+function goBack0(){
 var apm=document.querySelector('.modal .apop');if(apm){apm.parentNode.remove();return;}
 var pv=document.querySelector('.pview,.cfm,.pcov');if(pv){pv.remove();return;}
 if(exitEl){closeExit();return;}
@@ -2480,7 +2486,7 @@ if(scr==='hview'||scr==='hwrite'){HW=null;go('help');return;}
 if(scr==='vwrite'){VW=null;go('vendor');return;}
 if(scr==='reg'){if(regBack)regBack();else{editing=false;D=null;step=0;go('me');}return;}
 if(scr==='lot'&&E.on){E.on=false;E.sel=null;E.merge=[];render();return;}
-if(scr!=='home'){VS=null;EV=null;FE=null;PW2=null;AL=null;CKF=null;BF=null;MH=null;go('home');return;}
+if(scr!=='home'){VS=null;EV=null;FE=null;PW2=null;AL=null;CKF=null;BF=null;MH=null;IR=null;var bp='home';if(TOPS.indexOf(scr)<0){while(HST.length){var hp=HST.pop();if(hp!==scr){bp=hp;break;}}}else HST=[];go(bp);return;}
 askExit();}
 if(AIT&&AIT.onBack)AIT.onBack(function(){goBack();});else{window.addEventListener('popstate',function(){goBack();arm();});
 arm();}
