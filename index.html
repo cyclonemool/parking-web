@@ -520,7 +520,7 @@ div.ct{cursor:default}
 .ct.away{opacity:.55}.ct.away .cv svg path{stroke-dasharray:4 3}
 .pbld .bfl{grid-template-columns:34px 1fr;align-items:stretch}.pbld .bfl>span{align-self:center}.bc.pc{position:relative;min-height:58px;cursor:pointer;color:var(--mut);padding:6px 2px}.bc.pc .h{font-size:11px}.pmemo{text-align:left;margin-top:14px}.pmemo .btn,.pmemo .btn2{height:46px;min-height:46px;font-size:15px;border-radius:12px}
 .pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.pbtns[hidden]{display:none}.pbtns>*{box-sizing:border-box;width:100%;height:46px;min-height:46px;margin:0;padding:0 8px;font-size:15px;font-weight:700;border-radius:12px;display:flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none}.pbtns>*:last-child:nth-child(odd){grid-column:1/-1}
-.flist{padding:2px 14px;gap:0}.frow{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:6px 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:none;border-radius:0}.frow+.frow{border-top:1px solid var(--line)}.frow .fw{flex:none;width:68px;font-size:14px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;line-height:1.2}.frow.me .fw{color:#0A76C6}.frow .fw i{font-style:normal;font-size:11px;font-weight:600;color:#0A76C6}.frow .fc{flex:none;font-size:15px;font-weight:700;white-space:nowrap}.frow .fc.off{color:var(--mut);font-weight:500}.frow .ft{flex:1;min-width:0;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .pill{flex:none}
+.flist{padding:2px 14px;gap:0}.rrow .rt{flex:0 1 auto;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrow.ill .rt{color:#C4353A}.rrow .rch{flex:none;font-size:13px;font-weight:600;color:var(--pri)}.rdet{padding:2px 0 14px;display:flex;flex-direction:column;gap:8px;border-top:0}.rdet+.frow{border-top:1px solid var(--line)}.rdet .nbody{margin:0}.frow{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:6px 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:none;border-radius:0}.frow+.frow{border-top:1px solid var(--line)}.frow .fw{flex:none;width:68px;font-size:14px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;line-height:1.2}.frow.me .fw{color:#0A76C6}.frow .fw i{font-style:normal;font-size:11px;font-weight:600;color:#0A76C6}.frow .fc{flex:none;font-size:15px;font-weight:700;white-space:nowrap}.frow .fc.off{color:var(--mut);font-weight:500}.frow .ft{flex:1;min-width:0;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .pill{flex:none}
 .flh{font-size:15px;font-weight:700;margin:10px 4px -2px;color:var(--ink)}.flh span{font-size:13px;font-weight:500;color:var(--mut);margin-left:4px}
 .bc.pc b{font-size:14px;font-weight:700;color:var(--mut);letter-spacing:.3px}.bc.pc.shd b{color:#0A76C6}.bc.pc i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--line)}.bc.pc i.in{background:var(--pri)}.bc.pc .mgt{font-size:10px;color:var(--acc2);font-weight:700}.bc.pc.empty{cursor:default;font-size:11px;background:none;box-shadow:inset 0 0 0 1px var(--line);border-style:dashed}.bc.pc.me b{color:var(--pri)}.ncard.hit{box-shadow:0 0 0 2px var(--pri)}
 .ct.priv .cv svg path,.ct.priv .cv svg circle{stroke-dasharray:3 2.500}.ct.priv .ctm.tx{color:var(--sub)}.clg{flex-wrap:wrap;row-gap:4px}.clg .k-priv i{background:none;box-shadow:inset 0 0 0 1.5px #9AA4AF;border-radius:50%}
@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 19:11';
+var BUILD='12-20 19:13';
 var APPNO='';
 function verLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1881,15 +1881,20 @@ if(!mgr){var ag=grp('관리인에게 요청');ag.append(crow('새 요청 쓰기'
 var list=S.reqs.filter(function(r){return mgr||r.by==='me';}).sort(function(a,b){return b.at-a.at;});
 var pt=el('h2','ptitle',mgr?'들어온 요청':'보낸 요청');pt.append(el('span','cnt',String(list.length)));view.append(pt);
 if(!list.length){var eg=grp();eg.append(el('p','msg',mgr?'들어온 요청이 없어요.':'아직 보낸 요청이 없어요. 고장이나 불편한 점을 관리인에게 알려 주세요.'));view.append(eg);}
-list.forEach(function(r){var c=el('div','card ncard'),hr=el('div','top');
-var rt=el('div','t',r.title);if(r.cat==='illegal')c.classList.add('ill');if(!mgr&&r.upd){rt.append(' ',el('span','pill sm ok','새 소식'));r.upd=false;save();}
-hr.append(rt,el('span','pill '+RST[r.status][1],RST[r.status][0]));
-c.append(hr,el('div','s',catName(r.cat)+' · '+fmtDate(r.at)+(mgr?' · '+who(r.by):'')),el('p','nbody',r.body));if(r.ph&&r.ph.length)c.append(photoRow(r.ph));
-if(mgr){c.append(el('div','lab','처리 상태'),optGrid([['new','접수'],['doing','처리 중'],['done','완료']],r.status,function(v){r.status=v;r.upd=true;save();render();},'grid3'),field('답변 (선택)','text',r.reply,'예: 내일 오전에 방문할게요',function(v){r.reply=v;r.upd=true;save();}));}
+[['new','새로 접수'],['doing','처리 중'],['done','완료']].forEach(function(g){var ls=list.filter(function(r){return r.status===g[0];});if(!ls.length)return;
+var fh=el('h3','flh',g[1]+' ');fh.append(el('span',null,ls.length+'건'));view.append(fh);
+if(g[0]==='done'&&!RXD){var mb=btn('btn2','완료된 요청 '+ls.length+'건 보기',function(){RXD=true;render();});view.append(mb);return;}
+var box=el('div','card flist');view.append(box);
+ls.forEach(function(r){var open=RX===r.id,row=el('button','frow rrow'+(r.cat==='illegal'?' ill':''));row.type='button';row.setAttribute('aria-expanded',String(open));
+var tt=el('b','rt',r.title);row.append(tt);if(!mgr&&r.upd)row.append(el('span','pill sm ok','새 소식'));
+row.append(el('span','ft',catName(r.cat)+' · '+fmtDate(r.at)+(mgr?' · '+who(r.by):'')),el('span','rch',open?'접기':'보기'));
+row.addEventListener('click',function(){RX=open?null:r.id;if(!mgr&&r.upd){r.upd=false;save();}render();});box.append(row);
+if(!open)return;var c=el('div','rdet');c.append(el('p','nbody',r.body));if(r.ph&&r.ph.length)c.append(photoRow(r.ph));
+if(mgr){c.append(el('div','lab','처리 상태'),optGrid([['new','접수'],['doing','처리 중'],['done','완료']],r.status,function(v){r.status=v;r.upd=true;if(v==='done')RXD=true;save();render();},'grid3'),field('답변 (선택)','text',r.reply,'예: 내일 오전에 방문할게요',function(v){r.reply=v;r.upd=true;save();}));}
 else{if(r.reply){var rp=el('div','reply');rp.append(el('div','s','관리인 답변'),el('div',null,r.reply));c.append(rp);}
-if(r.status==='new')c.append(btn('btn2','요청 취소',function(){S.reqs=S.reqs.filter(function(x){return x.id!==r.id;});save();render();}));}
-view.append(c);});}
-var RQ=null;
+if(r.status==='new')c.append(btn('btn2','요청 취소',function(){S.reqs=S.reqs.filter(function(x){return x.id!==r.id;});RX=null;save();render();}));}
+box.append(c);});});}
+var RQ=null,RX=null,RXD=false;
 function rwrite(){if(!RQ)RQ={cat:'repair',t:'',b:'',ph:[]};
 head('요청하기','관리인에게 전달돼요.',function(){RQ=null;go('req');},'무엇을 도와드릴까요?');
 var c=el('div','form'),er=el('p','msg err');
