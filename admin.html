@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>오늘의 주차 · 운영자</title>
+<style>
+:root{--bg:#F4F7FA;--card:#fff;--ink:#17191C;--sub:#4E5968;--mut:#8B95A1;--line:#E5E8EB;--pri:#0A76C6;--tint:#E8F4FD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:13px;margin-bottom:18px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 12px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.k{background:var(--bg);border-radius:12px;padding:12px 14px}
+.k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k span{font-size:13px;color:var(--sub)}
+.k.hl{background:var(--tint)}.k.hl b{color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:600;border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--mut);background:var(--bg);border-radius:6px;padding:1px 6px;margin-left:6px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;background:var(--pri);color:#fff}
+button.b2{background:#EEF1F4;color:var(--ink)}
+input{font:inherit;font-size:18px;letter-spacing:.2em;text-align:center;width:160px;height:46px;border:1px solid var(--line);border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{color:var(--sub);font-size:14px;margin:8px 0}
+.err{color:#C4353A}
+.code{font-size:30px;font-weight:800;letter-spacing:.18em;color:var(--pri);font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:6px}
+.bars div{flex:1;min-width:0;background:var(--pri);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div i{position:absolute;left:0;right:0;top:-18px;text-align:center;font-style:normal;font-size:11px;color:var(--sub)}
+.bl{display:flex;gap:6px;font-size:10.5px;color:var(--mut);margin-top:4px}.bl span{flex:1;text-align:center;min-width:0;overflow:hidden}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>오늘의 주차 · 운영자</h1>
+<div class="sub" id="at">불러오는 중이에요…</div>
+
+<div class="card" id="gate" hidden>
+  <h2>이 기기는 아직 운영자로 등록되지 않았어요</h2>
+  <p class="msg">운영자로 등록된 기기에서 "기기 추가 코드"를 만든 뒤, 그 여섯 자리 숫자를 10분 안에 여기에 넣어 주세요.</p>
+  <div class="row"><input id="code" inputmode="numeric" maxlength="6" aria-label="기기 추가 코드 여섯 자리" placeholder="000000"><button id="claim">운영자로 등록</button></div>
+  <p class="msg err" id="gerr" role="alert"></p>
+  <p class="msg" style="font-size:12px;word-break:break-all">이 기기 번호: <span id="uid"></span></p>
+</div>
+
+<div id="dash" hidden>
+  <div class="card"><h2>지금</h2><div class="kp" id="kp"></div></div>
+  <div class="card"><h2>올라온 글</h2><div class="kp" id="pk"></div></div>
+  <div class="card"><h2>최근 14일 새로 생긴 건물</h2><div id="nb"></div></div>
+  <div class="card"><h2>건물 목록 <span class="tag" id="bn"></span></h2><div class="row" style="margin-bottom:8px"><label style="font-size:14px;color:var(--sub)"><input type="checkbox" id="hidet" style="width:auto;height:auto;margin-right:6px" checked>시험용 건물 숨기기</label></div><div class="tw"><table><thead><tr><th>주소</th><th class="n">입주민</th><th class="n">차</th><th class="n">주차 중</th><th class="n">마지막 사용</th><th class="n">만든 날</th></tr></thead><tbody id="bl"></tbody></table></div></div>
+  <div class="card"><h2>다른 기기도 운영자로 쓰기</h2><p class="msg">폰에서도 이 페이지를 보려면 아래 버튼으로 코드를 만들고, 폰에서 이 주소를 열어 코드를 넣어 주세요. 코드는 10분 동안 한 번만 쓸 수 있어요.</p><div class="row"><button class="b2" id="inv">기기 추가 코드 만들기</button><span class="code" id="invc" role="status"></span></div></div>
+  <div class="row"><button class="b2" id="re">새로 고침</button></div>
+</div>
+<p class="msg err" id="err" role="alert"></p>
+</main>
+<script>
+(function(){
+var SB={url:'https://mgnbehtbjnornojrxfeb.supabase.co',key:'sb_publishable_KZrffFwZMAqRgWWd4WGndQ_EcAv_VfY'},K='parking-admin-auth';
+function $(i){return document.getElementById(i);}
+function auth(){try{return JSON.parse(localStorage.getItem(K)||'null');}catch(e){return null;}}
+function req(path,body,tok){var h={'apikey':SB.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+  return fetch(SB.url+path,{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+    if(!r.ok){var er=new Error((j&&(j.message||j.msg||j.error_description))||('HTTP '+r.status));er.status=r.status;throw er;}return j;});});}
+function store(j){var a={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};try{localStorage.setItem(K,JSON.stringify(a));}catch(e){}return a;}
+function token(){var a=auth();if(a&&a.at&&a.exp-Date.now()>60000)return Promise.resolve(a.at);
+  if(a&&a.rt)return req('/auth/v1/token?grant_type=refresh_token',{refresh_token:a.rt}).then(function(j){return store(j).at;});
+  return req('/auth/v1/signup',{}).then(function(j){return store(j).at;});}
+function rpc(f,b){return token().then(function(t){return req('/rest/v1/rpc/'+f,b||{},t);});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function kpi(box,items){box.textContent='';items.forEach(function(x){var d=el('div','k'+(x[2]?' hl':''));d.append(el('b',null,String(x[1])),el('span',null,x[0]));box.append(d);});}
+var DATA=null,KN={notice:'공지',event:'일정',poll:'투표',req:'민원',visit:'방문 차량',help:'이웃 도움'};
+function isTest(a){return /^__(test|dev)__/.test(a);}
+function draw(){var d=DATA;$('at').textContent=d.at+' 기준 · 사람별 정보(차 번호·전화번호)는 여기에 나오지 않아요';
+  var real=d.buildings-d.test_buildings;
+  kpi($('kp'),[['건물 (시험용 빼고)',real,1],['입주민',d.members,1],['오늘 쓴 사람',d.active_today,1],['최근 7일 쓴 사람',d.active_7d],['등록된 차',d.cars],['지금 주차 중',d.parked],['정보 공유 중',d.sharing],['관리인',d.managers],['시험용 건물',d.test_buildings]]);
+  var ps=Object.keys(KN).map(function(k){return[KN[k],(d.posts&&d.posts[k])||0];});kpi($('pk'),ps);
+  var nb=$('nb');nb.textContent='';if(!d.new_buildings.length)nb.append(el('p','msg','최근 14일 동안 새로 생긴 건물이 없어요.'));
+  else{var mx=Math.max.apply(null,d.new_buildings.map(function(x){return x.n;})),bs=el('div','bars'),ls=el('div','bl');bs.setAttribute('role','img');bs.setAttribute('aria-label','날짜별 새 건물 수: '+d.new_buildings.map(function(x){return x.d+' '+x.n+'곳';}).join(', '));
+    d.new_buildings.forEach(function(x){var b=el('div');b.style.height=Math.max(4,Math.round(x.n/mx*70))+'px';b.append(el('i',null,String(x.n)));bs.append(b);ls.append(el('span',null,x.d));});nb.append(bs,ls);}
+  var hide=$('hidet').checked,rows=d.list.filter(function(x){return!hide||!isTest(x.addr);}),tb=$('bl');tb.textContent='';$('bn').textContent=rows.length+'곳';
+  if(!rows.length){var tr=el('tr'),td=el('td',null,'보여 줄 건물이 없어요.');td.colSpan=6;tr.append(td);tb.append(tr);}
+  rows.forEach(function(x){var tr=el('tr'),a=el('td',null,x.addr);if(isTest(x.addr))a.append(el('span','tag','시험용'));tr.append(a,el('td','n',String(x.members)),el('td','n',String(x.cars)),el('td','n',String(x.parked)),el('td','n',x.last||'-'),el('td','n',x.created));tb.append(tr);});}
+function load(){$('err').textContent='';return rpc('admin_whoami').then(function(w){$('uid').textContent=w.uid||'';
+    if(!w.admin){$('gate').hidden=false;$('dash').hidden=true;$('at').textContent='운영자만 볼 수 있는 페이지예요.';return;}
+    return rpc('admin_stats').then(function(d){DATA=d;$('gate').hidden=true;$('dash').hidden=false;draw();});})
+  .catch(function(e){$('at').textContent='';$('err').textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요. ('+(e.message||e)+')';});}
+$('re').addEventListener('click',load);$('hidet').addEventListener('change',function(){if(DATA)draw();});
+$('code').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,6);});
+$('claim').addEventListener('click',function(){var c=$('code').value;$('gerr').textContent='';if(c.length!==6){$('gerr').textContent='여섯 자리 숫자를 넣어 주세요.';return;}
+  rpc('admin_claim',{p_code:c}).then(function(ok){if(ok)load();else $('gerr').textContent='코드가 맞지 않거나 10분이 지났어요. 코드를 새로 만들어 주세요.';},function(e){$('gerr').textContent='등록하지 못했어요. ('+(e.message||e)+')';});});
+$('inv').addEventListener('click',function(){$('invc').textContent='…';rpc('admin_invite').then(function(c){$('invc').textContent=c;},function(e){$('invc').textContent='';$('err').textContent='코드를 만들지 못했어요. ('+(e.message||e)+')';});});
+load();
+})();
+</script>
+</body>
+</html>
