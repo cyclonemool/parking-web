@@ -1381,7 +1381,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 23:04';
+var BUILD='12-20 23:32';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2156,8 +2156,8 @@ else view.append(el('p','msg','투표는 건물 관리인이 만들어요. 한 �
 var AL=null,AT=[['fire','화재·연기'],['gas','가스 냄새'],['water','침수·누수'],['person','수상한 사람'],['etc','기타']];
 function atName(c){for(var i=0;i<AT.length;i++)if(AT[i][0]===c)return AT[i][1];return'기타';}
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':fmtDate(t);}
-var SOSLOCK=true;/* 테스트 기간: 119·112 전화 잠금. 실제로 쓰기 전에 false로 바꿔야 해요. */
-function sosLink(n,label){if(SOSLOCK){var b=el('button','btnr',label);b.append(el('small',null,'잠김'));b.type='button';b.style.cssText='opacity:.55;flex-direction:column;gap:0;line-height:1.2;min-width:0;padding:6px 8px';b.lastChild.style.cssText='font-size:11px;font-weight:600';b.setAttribute('aria-label',label+', 테스트 중이라 잠겨 있어요');b.addEventListener('click',function(){toast('테스트 중이라 '+n+' 전화는 잠가 뒀어요. 실제로 급하면 전화 앱에서 직접 걸어 주세요.');});return b;}var a=el('a','btnr',label);a.href='tel:'+n;return a;}
+/* 119·112 전화 버튼: 기본은 꺼짐. 내 정보에서 각자 켜요 (S.sosOn, 이 기기에만 저장). */
+function sosLink(n,label){if(!S.sosOn){var b=el('button','btnr',label);b.append(el('small',null,'꺼짐'));b.type='button';b.style.cssText='opacity:.55;flex-direction:column;gap:0;line-height:1.2;min-width:0;padding:6px 8px';b.lastChild.style.cssText='font-size:11px;font-weight:600';b.setAttribute('aria-label',label+', 꺼져 있어요');b.addEventListener('click',function(){toast(n+' 전화 버튼이 꺼져 있어요. 내 정보에서 켤 수 있어요. 급하면 전화 앱에서 직접 걸어 주세요.');});return b;}var a=el('a','btnr',label);a.href='tel:'+n;return a;}
 function confirmBox(title,sub,okLabel,fn){var m=el('div','modal cfm'),bx=el('div','mbox');bx.setAttribute('role','alertdialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-label',title);
 var g=el('div','grid2'),no=btn('btn2','취소',function(){m.remove();}),yes=btn('btnr',okLabel,function(){m.remove();fn();});yes.style.minHeight='50px';yes.style.borderRadius='12px';g.append(no,yes);
 bx.append(el('div','big',title),el('p',null,sub),g);m.append(bx);m.addEventListener('click',function(e){if(e.target===m)m.remove();});document.body.append(m);no.focus();}
@@ -2488,7 +2488,8 @@ if(!S.me.home)ag.append(hb);
 ag.append(swRow('도착하면 목소리로 알려 주기','어디에 대면 좋은지 말로 읽어 줘요. 미디어 음량을 따라가요',S.voice!==false,function(v){S.voice=v;save();bgSync();}));
 if(S.auto&&S.me.home){ag.append(swRow('앱을 닫아도 자동 입차','도착하면 알림을 보내요',!!S.autoBg,function(v){S.autoBg=v;S.bgStat=v?'wait':'off';save();render();bgApply(v).then(function(){save();if(scr==='me')render();});}));
 ag.append(el('p','msg'+(S.autoBg&&S.bgStat&&S.bgStat!=='ok'&&S.bgStat!=='wait'?' err':''),!S.autoBg?'켜면 위치 권한을 \"항상 허용\"으로 요청해요. 앱을 열지 않아도 도착을 알아채고 알림을 보내요.':S.bgStat==='wait'?'권한을 확인하는 중이에요…':(BGMSG[S.bgStat]||'')));}
-view.append(ag,officeBox(),floorBox());
+var eg=grp('119·112 전화 버튼');eg.append(swRow('119·112 바로 걸기','켜면 위험 알림 화면의 버튼이 전화로 이어져요',!!S.sosOn,function(v){S.sosOn=v;save();toast(v?'119·112 전화 버튼을 켰어요':'119·112 전화 버튼을 껐어요');}));
+view.append(ag,eg,officeBox(),floorBox());
 if(S.role==='manager')view.append(featBox());
 var dg=grp('개발자 테스트'),dv=S.dev||{on:false,code:''};dg.append(swRow('테스트 건물에서 쓰기','켜면 실제 이웃에게 내 차가 안 보여요',!!dv.on,function(v){S.dev={on:v,code:dv.code||Math.random().toString(36).slice(2,8)};save();sbSchedule(0,true);render();}));
 var dg0=dg.children.length;dg.append(el('div','lab','자동 입차·알림 시험'));
