@@ -1360,7 +1360,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 15:10';
+var BUILD='12-20 15:13';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1422,7 +1422,7 @@ function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'�
 function go(s){scr=s;flash='';render();}
 
 function home(){
-if(S.role==='manager'){mhome();return;}
+if(S.role==='manager'&&!LITE){mhome();return;}
 var m=S.me,my=eff(),p4=m.plate.replace(/\s/g,'').slice(-4);
 var hdr=el('div','hdr'),top=el('div','top');top.append(brandEl());if(devOn()||m.nocar)top.append(el('div','chip'+(devOn()?' dev':''),devOn()?'개발자 테스트 중':homeLabel()));
 var ad=el('div','addr');ad.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.500-5.500-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.500 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/></svg>';
@@ -1432,6 +1432,7 @@ hdr.append(top,ad);
 view.append(hdr);if(MAPON){var mc=mapCard();mc.className='card mapcard';mc.append(mgrRow());view.append(mc);}
 var tn0=takenNote();if(tn0)view.append(tn0);var pn0=pendNote();if(pn0)view.append(pn0);var pc9=pendCard();if(pc9)view.append(pc9);
 if(m.nocar)alertBanners();else parkSection();
+if(LITE)return;/* 가벼운 판 1차: 주차만 */
 view.append(el('h2','ptitle','우리 건물 생활'));
 var g3=grp('자주 쓰는 메뉴');g3.classList.add('calm');g3.append(quickMenu());
 var un=unread();if(un.length)g3.append(crow('새 공지 '+un.length+'건',un[0].title,function(){if(un.length===1){NV=un[0].id;go('nview');}else go('notice');},{tint:true,icon:QI.bell}));
@@ -2480,6 +2481,7 @@ var TABS=[['home','홈','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1
 ['lot','주차장','<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.500 2.500 0 0 1 0 5h-3"/>',function(){E.sel=null;go('lot');}],
 ['news','소식','<path d="M5 6h14v10h-9l-4 3v-3H5z"/><path d="M9 10h6M9 13h4"/>',function(){go('notice');}],
 ['me','내 정보','<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.500 7 5.500"/>',function(){go('me');}]];
+if(LITE)TABS=TABS.filter(function(t){return t[0]==='home'||t[0]==='lot'||t[0]==='me';});
 function tabs(){var show=!!S.me&&['home','tmp','today','notice','lot','me','req','visit','help','hview','vendor','people','nview','sched','fee','poll','check','say'].indexOf(scr)>=0;tb.hidden=!show;tbi.textContent='';if(!show)return;
 var cur=(scr==='tmp'||scr==='today'||scr==='visit'||scr==='vendor'||scr==='sched'||scr==='fee'||scr==='poll'||scr==='check'||scr==='say')?'home':(scr==='help'||scr==='hview'||scr==='req'||scr==='nview'||scr==='notice')?'news':scr,un=unread().length,rq=openReqs().length;
 TABS.forEach(function(t){var b=btn('','',t[3]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>';var cnt=t[0]==='news'?un+rq+openHelps()+newCAll():0;b.append(el('span',null,t[1]+(cnt?' '+cnt:'')));if(cur===t[0])b.setAttribute('aria-current','page');tbi.append(b);});}
