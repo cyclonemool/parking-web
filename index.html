@@ -1370,7 +1370,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 16:48';
+var BUILD='12-20 16:49';
 var APPNO='';
 function verLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1405,7 +1405,7 @@ function daysOf(){var m=S.me||{},w=wkOf(),a=m.days;if(!a||a.length!==7){a=[];for
 function daySum(){var a=daysOf(),n=a.filter(function(d){return d.use;}).length,t={};a.forEach(function(d){if(d.use)t[d.out]=1;});var ks=Object.keys(t);return!n?'안 나가요':'주 '+n+'일'+(ks.length===1?' · '+ks[0]:' · 요일별로 자세히 설정');}
 function baseOut(){var d=daysOf()[new Date().getDay()];return d.use?d.out:'24:00';}
 function eff(){var t=S.today;if(t&&t.d===new Date().toDateString())return t.off?'24:00':t.out;return baseOut();}
-function effLabel(){var t=S.today;if(t&&t.d===new Date().toDateString())return t.off?'오늘은 차를 안 써요':'오늘 출차 '+t.out+' (변경됨)';var b=baseOut();return b==='24:00'?DN[new Date().getDay()]+'요일은 차를 안 써요':'내 출차 '+b;}
+function effLabel(){var t=S.today;if(t&&t.d===new Date().toDateString())return t.off?'오늘은 안 나가요':'오늘만 '+t.out+'에 나가요';var b=baseOut();return b==='24:00'?DN[new Date().getDay()]+'요일은 안 나가요':b+'에 나가요';}
 function stat(my,o){if(!o)return['정보 없음','none'];return o>my?['나보다 늦게','ok']:['나보다 먼저','warn'];}
 function row(title,sub,st){var r=el('div','row'),d=el('div');d.append(el('div','t',title));String(sub).split('\n').forEach(function(l){d.append(el('div','s',l));});r.append(d,el('span','pill '+st[1],st[0]));return r;}
 function head(title,sub,back,q){hd.textContent='';hd.className='subh';var n=el('div','nav');
@@ -1466,7 +1466,7 @@ var DAYV=null;
 function parkSection(){alertBanners();var m=S.me,my=eff(),p4=m.plate.replace(/\s/g,'').slice(-4);
 view.append(el('h2','ptitle','오늘 주차'));
 var g1=grp(),r=el('div','myrow'),d=el('div');g1.classList.add('pmain');
-d.append(el('div','t','내 차 · '+m.plate),el('div','s',(S.parked?'주차 중':autoOn()?'출차 중 · 자동 대기 중':'출차 중')+' · '+effLabel()));
+d.append(el('div','t','내 차 · '+m.plate),el('div','s',S.parked?'주차 중 · '+effLabel():autoOn()&&S.autoArm!==false?'출차 중 · 집에 오면 자동 입차':'출차 중 · 도착하면 입차를 눌러요'));
 var aon=autoOn(),act=aon&&!(S.autoArm===false&&!S.parked)?null:(S.parked?btn('btn2','출차했어요',function(){S.parked=false;S.behind=null;S.mySlot=null;S.autoArm=false;flash='';save();render();}):btn('btn sm','입차했어요',arrive)),
 tb2=btn('icb','',function(){go('me');setTimeout(function(){var t=document.getElementById('timebox');if(t){window.scrollTo(0,t.getBoundingClientRect().top+window.scrollY-70);t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},1400);}},60);}),
 asw=swRow('자동 모드','',!!(S.auto&&S.me.home),function(v){
@@ -1494,7 +1494,7 @@ avt=avo.length&&(best||avo.length<cars.length)?avo.slice(0,3).map(function(c){re
 if(my==='24:00'&&nx)cars.forEach(function(c){var ok=true;for(var k=0;k<nx.q;k++){if(outOn(c,(t0+k)%7)!=='24:00'){ok=false;break;}}var o=outOn(c,nx.d);c.st=ok&&o&&o>nx.out?['나보다 늦게','ok']:avo.indexOf(c)>=0?['나보다 먼저','warn']:['정보 없음','none'];});
 function avoEl(){var a=el('div','havo');a.append(el('b',null,'피할 곳'),el('span',null,avt+'. 나보다 먼저 나가는 차예요.'));return a;}
 if(TIPTXT!==ttl||TIPSUB!==avt){TIPTXT=ttl;TIPSUB=avt;bgSync();}
-if(!S.parked){var e=el('div','hero'),hold=S.autoArm===false;e.append(el('div','eyebrow','출차 중'),el('div','big',ttl),el('p','msg',why+' '+(autoOn()?(hold?'직접 출차로 바꿔서, 집에서 500m 넘게 나갔다 와야 자동 입차가 다시 켜져요. 그 전에는 위의 "입차했어요"를 눌러 주세요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 위의 "입차했어요"를 눌러 주세요.')));if(avt)e.append(avoEl());g1.append(e);}
+if(!S.parked){var e=el('div','hero'),hold=S.autoArm===false;e.append(el('div','eyebrow','출차 중'),el('div','big',ttl),el('p','msg',why+' '+(autoOn()?(hold?'지금은 위의 "입차했어요"를 눌러 주세요. 집에서 500m 넘게 나갔다 오면 자동 입차가 다시 켜져요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 위의 "입차했어요"를 눌러 주세요.')));if(avt)e.append(avoEl());g1.append(e);}
 else{
 var h=el('div','hero'),more=cars.filter(function(c){return c.st[1]==='ok';}).length-1;
 h.append(el('div','eyebrow','오늘 내 자리'),el('div','big',ttl),el('p','msg',why+(best&&more>0&&bestDay===null?' 이 차 말고도 초록색 차 '+more+'대 뒤는 괜찮아요.':'')));if(avt)h.append(avoEl());
