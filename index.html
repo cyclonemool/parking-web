@@ -253,6 +253,7 @@ canvas.lot{border:0;border-radius:16px;box-shadow:var(--sh)}
 .av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center}
 .av svg{width:28px;height:28px;fill:none;stroke:var(--pri);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .irow{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.shsw{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;font-size:12px;font-weight:600;color:var(--sub)}
 button.pill.sharetg{border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer;flex:none}
 .chev{display:inline-flex;flex:none;width:20px;height:20px;margin-left:6px;color:var(--mut);vertical-align:middle;transition:transform .15s}.chev svg{width:100%;height:100%;display:block}.chev.up{transform:rotate(180deg);color:var(--pri)}.irow.itap b{display:inline-flex;align-items:center;justify-content:flex-end}.gfold .chev{margin-left:0}
 .iedit{padding:4px 0 16px}.iedit .msg{margin:6px 0 0}
@@ -1380,7 +1381,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 22:58';
+var BUILD='12-20 23:00';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2467,7 +2468,7 @@ var MEACT={'차량 번호':{t:'text',v:m.plate,ph:PLPH,h:'',s:function(v){if(!pl
 '연락처':{t:'tel',v:m.tel||'',ph:'010-0000-0000',h:'비워 두면 연락처를 지워요.',s:function(v){if(v&&!/^[0-9+\- ]{8,16}$/.test(v))return'전화번호를 확인해 주세요.';m.tel=v;save();toast(v?'연락처를 바꿨어요':'연락처를 지웠어요');}}};
 var B0=bld();if(B0&&B0.single)delete MEACT['우리 집'];
 var pg=grp(),pf=el('div','prof'),av=el('span','av'),pd=el('div');av.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+QI.car+'</svg>';
-pd.append(el('div','t',m.nocar?(homeLabel()||'입주민'):m.plate),el('div','s',m.addr));var shb=btn('pill sharetg '+(m.share?'ok':'none'),m.share?'공유 중':'나만 보기',function(){m.share=!m.share;save();toast(m.share?'이웃에게 내 정보를 공유해요':'이제 나만 봐요. 이웃에게 안 보여요');render();});shb.setAttribute('role','switch');shb.setAttribute('aria-checked',String(!!m.share));shb.setAttribute('aria-label','이웃에게 정보 공유');pf.append(av,pd,shb);pg.append(pf);
+pd.append(el('div','t',m.nocar?(homeLabel()||'입주민'):m.plate),el('div','s',m.addr));var shw=el('div','shsw'),shb=el('button','sw');shb.type='button';shb.setAttribute('role','switch');shb.setAttribute('aria-checked',String(!!m.share));shb.setAttribute('aria-label','이웃에게 내 정보 공유');shb.append(el('i'));shb.addEventListener('click',function(){m.share=!m.share;save();toast(m.share?'이웃에게 내 정보를 공유해요':'이제 나만 봐요. 이웃에게 안 보여요');render();});shw.append(el('span',null,m.share?'공유 중':'나만 보기'),shb);pf.append(av,pd,shw);pg.append(pf);
 (m.nocar?[['차량','없음'],['우리 집',homeLabel()||'설정 안 함'],['연락처',telShow(m.tel)||'등록 안 함']]:[['차량 번호',m.plate],['우리 집',homeLabel()||'설정 안 함'],['출차',daySum()],['평소 입차',m.inn],['연락처',telShow(m.tel)||'등록 안 함']]).concat(fOn('help')?[['도움 온도',warmT('me')],['내 부탁 (나만 보기)',askStat().txt]]:[]).concat([['거주 인증',verLabel()],['이웃과 연결',S.sb&&S.sb.on&&!S.sb.err?'연결됨':S.sb&&S.sb.err?'연결 안 됨':'연결 중']]).forEach(function(x){var act=MEACT[x[0]],op=act&&MEE===x[0],r=el(act?'button':'div','irow'+(act?' itap':''));if(act){r.type='button';r.setAttribute('aria-expanded',String(!!op));r.setAttribute('aria-label',x[0]+' '+x[1]+(act.go?', 눌러서 바꾸기':op?', 접기':', 눌러서 펴기'));r.addEventListener('click',function(){if(act.go){MEE=null;act.go();return;}MEE=op?null:x[0];render();});}var vb=el('b',null,x[1]);if(act)vb.append(chev(op));r.append(el('span',null,x[0]),vb);pg.append(r);
 if(op){var bx=el('div','iedit'),er=el('p','msg err'),v=act.v||'',fd=field(act.l||x[0],act.t,v,act.ph,function(z){v=z;er.textContent='';}),g=el('div','pbtns');g.style.marginTop='10px';
 g.append(btn('btn2','취소',function(){MEE=null;render();}),btn('btn sm','저장',function(){var e=act.s(String(v||'').trim());if(e){er.textContent=e;return;}MEE=null;render();}));bx.append(fd);if(act.h)bx.append(el('p','msg',act.h));bx.append(er,g);pg.append(bx);}});
