@@ -1374,9 +1374,9 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 19:13';
+var BUILD='12-20 19:15';
 var APPNO='';
-function verLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
+function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1434,7 +1434,7 @@ b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','좋아요
 var em=el('span','em','\uD83D\uDC4D');em.setAttribute('aria-hidden','true');b.append(em);if(n)b.append(el('span',null,String(n)));return b;}
 var LOGO='<rect x="1" y="1" width="102" height="102" rx="27" fill="#fff" stroke="#DCE3EA" stroke-width="2"/><path d="M23 53 52 28l29 25" fill="none" stroke="#0A76C6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="35" y="58" width="14" height="19" rx="4.500" fill="#0A76C6"/><rect x="55" y="58" width="14" height="19" rx="4.500" fill="#5CC6F7"/>';
 function logoEl(px){var w=el('span','lgm');w.innerHTML='<svg width="'+px+'" height="'+px+'" viewBox="0 0 104 104" aria-hidden="true">'+LOGO.replace(/hjg/g,'hjg'+px)+'</svg>';return w;}
-function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=verLabel();if(vl)b.append(el('span','bno',vl));return b;}
+function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=buildLabel();if(vl)b.append(el('span','bno',vl));return b;}
 var HST=[],BACKING=false,TOPS=['home','people','lot','notice','me'];
 function go(s){if(!BACKING){if(TOPS.indexOf(s)>=0)HST=[];else{var hi=HST.indexOf(s);if(hi>=0)HST.length=hi;else if(scr!==s&&scr!=='splash'&&scr!=='reg'&&scr!=='_lock')HST.push(scr);}}scr=s;flash='';render();}
 
@@ -1780,7 +1780,7 @@ var mid=el('div','sp-mid'),lg=el('div');
 lg.innerHTML='<svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="오늘의 주차 로고">'+LOGO+'</svg>';
 mid.append(lg,el('h1','sp-t','오늘의 주차'+(PF&&!window.Capacitor?' · '+PF+'번 사람':'')),el('p','sub','한 건물 이웃과 주차·공지·민원을 함께 챙겨요'));
 var bt=el('div','sp-b'),slot=el('div','logo-slot','회사 로고');slot.setAttribute('role','img');slot.setAttribute('aria-label','회사 로고 자리');
-bt.append(slot,btn('btn','시작하기',done));if(verLabel()){var vb=el('div','bno',verLabel());vb.style.cssText='text-align:center;margin:10px 0 0';bt.append(vb);}
+bt.append(slot,btn('btn','시작하기',done));if(buildLabel()){var vb=el('div','bno',buildLabel());vb.style.cssText='text-align:center;margin:10px 0 0';bt.append(vb);}
 w.append(mid,bt);view.append(w);t=setTimeout(done,2600);}
 var cta=document.getElementById('cta'),ctai=cta.firstElementChild;
 /* ---- 건물 관리: 공지, 주차장 ---- */
