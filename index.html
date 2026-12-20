@@ -1379,7 +1379,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 22:40';
+var BUILD='12-20 22:44';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1398,7 +1398,7 @@ function addrSearch(done){var ov=el('div','pcov'),hd2=el('div','pch'),bd=el('div
 hd2.append(el('b',null,'주소 검색'),x);bd.append(el('p','msg','주소 검색을 불러오는 중이에요…'));ov.append(hd2,bd);document.body.append(ov);
 pcLoad().then(function(){if(!ov.isConnected)return;bd.textContent='';if(location.protocol==='file:')hd2.after(el('p','msg','이 PC 파일에서는 주소를 골라도 들어가지 않을 수 있어요. 그럴 땐 닫고 주소를 직접 입력해 주세요.'));var PC=pcApi();new PC({width:'100%',height:'100%',oncomplete:function(d){ov.remove();var a=d.roadAddress||d.autoRoadAddress||d.jibunAddress||d.address||'';if(a)done(a,d.buildingName||'');}}).embed(bd,{autoClose:false});},
 function(){if(!ov.isConnected)return;bd.textContent='';bd.append(el('p','msg err','주소 검색을 불러오지 못했어요. 인터넷 연결을 확인하거나, 닫고 주소를 직접 입력해 주세요.'));});}
-function field(label,type,val,ph,on){var l=el('label');l.append(label);var i=el('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;i.addEventListener('input',function(){on(i.value);});l.append(i);return l;}
+function field(label,type,val,ph,on){var l=el('label');l.append(label);var i=el('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;if(type==='tel'){var ph1=/전화|연락처/.test(String(label));i.inputMode='numeric';i.setAttribute('pattern','[0-9]*');i.maxLength=ph1?11:4;i.value=String(i.value).replace(/\D/g,'');if(ph&&ph1)i.placeholder=String(ph).replace(/\D/g,'');}i.addEventListener('input',function(){if(type==='tel'){var c=i.value.replace(/\D/g,'');if(c!==i.value)i.value=c;}on(i.value);});l.append(i);return l;}
 var KJS='';var kmP=null;
 function kmLoad(){if(!KJS||location.protocol==='file:')return Promise.reject();if(kmP)return kmP;kmP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KJS+'&libraries=services&autoload=false';sc.onload=function(){try{kakao.maps.load(function(){res();});}catch(e){kmP=null;rej();}};sc.onerror=function(){kmP=null;rej();};document.head.appendChild(sc);setTimeout(rej,8000);});return kmP;}
 function geoRough(addr){if(!addr||addr.length<5||location.protocol==='file:')return Promise.resolve(null);var ct=new AbortController(),tm=setTimeout(function(){ct.abort();},6000);return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(addr),{signal:ct.signal}).then(function(r){return r.ok?r.json():[];}).then(function(j){clearTimeout(tm);return j&&j[0]&&isFinite(+j[0].lat)?{lat:+j[0].lat,lng:+j[0].lon,rough:true}:null;}).catch(function(){return null;});}
@@ -1441,7 +1441,8 @@ var LOGO='<rect x="1" y="1" width="102" height="102" rx="27" fill="#fff" stroke=
 function logoEl(px){var w=el('span','lgm');w.innerHTML='<svg width="'+px+'" height="'+px+'" viewBox="0 0 104 104" aria-hidden="true">'+LOGO.replace(/hjg/g,'hjg'+px)+'</svg>';return w;}
 function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=buildLabel();if(vl)b.append(el('span','bno',vl));return b;}
 var HST=[],BACKING=false,TOPS=['home','people','lot','notice','me'];
-function go(s){if(!BACKING){if(TOPS.indexOf(s)>=0)HST=[];else{var hi=HST.indexOf(s);if(hi>=0)HST.length=hi;else if(scr!==s&&scr!=='splash'&&scr!=='reg'&&scr!=='_lock')HST.push(scr);}}scr=s;flash='';render();}
+var SCY={},TABNAV=false;
+function go(s){var prev=scr,ret=BACKING;if(prev!==s)SCY[prev]=window.scrollY||0;if(!BACKING){if(TOPS.indexOf(s)>=0){HST=[];if(TOPS.indexOf(prev)<0&&!TABNAV)ret=true;}else{var hi=HST.indexOf(s);if(hi>=0){HST.length=hi;ret=true;}else if(scr!==s&&scr!=='splash'&&scr!=='reg'&&scr!=='_lock')HST.push(scr);}}scr=s;flash='';render();if(prev!==s){var y=ret?(SCY[s]||0):0;window.scrollTo(0,y);if(y)setTimeout(function(){if(scr===s)window.scrollTo(0,y);},30);}}
 
 function home(){
 if(S.role==='manager'&&!LITE){mhome();return;}
@@ -1759,9 +1760,9 @@ var bl=D.addr.trim(),un=(D.unit||'').trim(),firstReg=!S.places.some(function(x){
 S.me={addr:bl+(un?' '+un:''),bldg:bl,unit:un,bname:D.bname||'',bid:D.addrOkFor===bl?(D.bid||''):(S.me&&S.me.bldg===bl&&S.me.bid||''),bnew:D.addrOkFor===bl&&!!D.bnew,bmode:D.binfo&&D.binfoFor===bl&&!D.binfo.exists?(D.bmode||'approve'):(S.me&&S.me.bldg===bl&&S.me.bmode||''),apos:D.apos&&D.aposFor===bl?D.apos:null,mgr:!!D.mgr,plate:D.nocar?'':D.plate.trim(),nocar:!!D.nocar,tel:D.tel.trim(),out:D.out,inn:D.inn,share:D.share,sh:D.sh?{out:D.sh.out!==false,inn:D.sh.inn!==false,tel:D.sh.tel!==false,ho:D.sh.ho!==false}:null,home:D.home||null,floor:unitHo(un).floor||(S.me&&S.me.bldg===bl&&S.me.floor)||0,ho:unitHo(un).ho||(S.me&&S.me.bldg===bl&&!unitHo(un).floor&&S.me.ho)||0,wk:D.wk||{use:false,out:'10:00'},days:(function(){if(D.perDay&&D.dd)return D.dd.map(function(d){return{use:!!d.use,out:d.out};});var o=S.me,od=o&&o.days&&o.days.length===7?o.days:null,w=D.wk||{use:false,out:'10:00'},a=[];for(var k=0;k<7;k++){var we=k===0||k===6,nw=we?{use:!!w.use,out:w.out||'10:00'}:{use:true,out:D.out};if(od){var ow=o.wk||{use:false,out:'10:00'},ch=we?(ow.use!==w.use||ow.out!==w.out):(o.out!==D.out);a.push(ch?nw:{use:!!od[k].use,out:od[k].out});}else a.push(nw);}return a;})()};if(S.me.nocar){S.parked=false;S.behind=null;S.mySlot=null;}
 var was=editing;if(!editing)S.parked=false;save();bgApply(false).then(function(){save();});draftClear();D=null;step=0;editing=false;go(was?'me':'home');}));}
 
-var PLPH='12가 3456 또는 뒤 4자리',PLERR='차량 번호를 확인해 주세요. 예: 12가 3456 또는 뒤 4자리';
+var PLPH='예: 12가 3456',PLERR='차량 번호를 전체로 적어 주세요. 예: 12가 3456';
 function timePick(val,fn){var sg=el('div','grid2'),cur=val,tf=field('출차 시간 직접 입력','time',val,'',function(v){cur=v;fn(v);upd();}),ti=tf.querySelector('input');function upd(){Array.prototype.forEach.call(sg.children,function(b){b.setAttribute('aria-pressed',String(b.textContent===cur));});}SLOTS.forEach(function(t){sg.append(btn('opt',t,function(){cur=t;ti.value=t;fn(t);upd();}));});upd();return[sg,tf];}
-function plateOk(v){var x=String(v||'').replace(/\s/g,'');return /^\d{4}$/.test(x)||/^\d{2,3}[가-힣]\d{4}$/.test(x);}
+function plateOk(v){var x=String(v||'').replace(/\s/g,'');return /^\d{2,3}[가-힣]\d{4}$/.test(x);}
 function plateFmt(v){var x=String(v||'').replace(/\s/g,'');return x.length>4?x.slice(0,-4)+' '+x.slice(-4):x;}
 var TMPE=null,TMPV=null;
 function tmp(){
@@ -2546,7 +2547,7 @@ var TABS=[['home','홈','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1
 if(LITE)TABS=TABS.filter(function(t){return t[0]==='home'||t[0]==='lot'||t[0]==='me';});
 function tabs(){var show=!!S.me&&['home','tmp','today','notice','lot','me','req','visit','help','hview','vendor','people','nview','sched','fee','poll','check','say'].indexOf(scr)>=0;tb.hidden=!show;tbi.textContent='';if(!show)return;
 var cur=(scr==='tmp'||scr==='today'||scr==='visit'||scr==='vendor'||scr==='sched'||scr==='fee'||scr==='poll'||scr==='check'||scr==='say')?'home':(scr==='help'||scr==='hview'||scr==='req'||scr==='nview'||scr==='notice')?'news':scr,un=unread().length,rq=openReqs().length;
-TABS.forEach(function(t){var b=btn('','',t[3]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>';var cnt=t[0]==='news'?un+rq+openHelps()+newCAll():0;b.append(el('span',null,t[1]+(cnt?' '+cnt:'')));if(cur===t[0])b.setAttribute('aria-current','page');tbi.append(b);});}
+TABS.forEach(function(t){var b=btn('','',function(){TABNAV=true;try{t[3]();}finally{TABNAV=false;}});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>';var cnt=t[0]==='news'?un+rq+openHelps()+newCAll():0;b.append(el('span',null,t[1]+(cnt?' '+cnt:'')));if(cur===t[0])b.setAttribute('aria-current','page');tbi.append(b);});}
 var lastView='';
 function render(){view.textContent='';hd.textContent='';hd.className='';cta.hidden=true;ctai.textContent='';if(scr!=='splash'&&!S.me&&scr!=='reg')scr='reg';var lk=scr!=='splash'&&scr!=='reg'&&locked();if(S.me)graceAt();({_lock:lockScr,splash:splash,home:home,reg:reg,tmp:tmp,today:today,notice:notice,nview:nview,nwrite:nwrite,lot:lot,me:me,req:req,rwrite:rwrite,ireport:ireport,visit:visit,help:help,hview:hview,hwrite:hwrite,vendor:vendor,vwrite:vwrite,people:people,sched:sched,fee:fee,poll:poll,alert:alertScr,check:checkScr,say:sayScr})[lk?'_lock':scr]();draftSave();tabs();if(scr==='home')autoCheck();var vk=scr+':'+step;if(vk!==lastView){window.scrollTo(0,0);view.classList.remove('in');void view.offsetWidth;view.classList.add('in');}lastView=vk;}
 document.addEventListener('input',draftSave,true);document.addEventListener('change',draftSave,true);document.addEventListener('click',function(){setTimeout(draftSave,0);},true);
