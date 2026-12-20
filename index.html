@@ -543,7 +543,16 @@ html.toss .dayrow.tdy b{color:#3182F6}
 html.toss .mbox{border-radius:24px}
 html.toss input,html.toss textarea{border-radius:14px}
 html.toss .sw[aria-checked=true]{background:#3182F6}
-html.intoss .subh .nav>button:first-child{visibility:hidden}
+html.intoss{padding-top:0}
+html.intoss .hdr{padding-top:0}
+html.intoss .hdr .top{display:none}
+html.intoss .hdr .addr{margin-top:4px}
+html.intoss .subh{padding-top:0}
+html.intoss .subh .nav{display:block;padding:14px 4px 2px;min-height:0;background:none}
+html.intoss .subh .nav>button,html.intoss .subh .nav>span{display:none}
+html.intoss .subh .nav>b{display:block;text-align:left;font-size:22px;font-weight:700;letter-spacing:-.03em}
+html.intoss #app{padding-top:0}
+html.intoss #tabs{border-top:1px solid #F2F4F6}
 html.intoss{touch-action:manipulation}
 html.intoss .extsrv{display:none}
 </style>
@@ -1360,7 +1369,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 15:13';
+var BUILD='12-20 15:31';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
