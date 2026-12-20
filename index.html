@@ -1379,7 +1379,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 22:36';
+var BUILD='12-20 22:40';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1891,7 +1891,7 @@ function openReqs(){var mgr=S.role==='manager';return S.reqs.filter(function(r){
 function today0(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function dlabel(d){return d===today0()?'오늘':(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일';}
 function area(label,val,ph,on){var l=el('label');l.append(label);var ta=el('textarea');ta.rows=5;ta.value=val;ta.placeholder=ph;ta.addEventListener('input',function(){on(ta.value);});l.append(ta);return l;}
-var FEATS=[['help','이웃 도움','도움 구하는 글과 댓글'],['sched','건물 일정','달력과 일정'],['fee','관리비','입금 계좌와 납부일'],['poll','입주민 투표','투표 만들기와 참여'],['visit','방문 차량','방문 차량 미리 등록'],['vendor','업체 목록','건물·동네 업체 연락처'],['say','오늘 이웃 한마디','한 번 눌러 남기는 양해·소음 알림']];
+var FEATS=[['help','이웃 도움','도움 구하는 글과 댓글'],['sched','건물 일정','달력과 일정'],['fee','관리비','내 계좌 메모와 납부일 (나만 보기)'],['poll','입주민 투표','투표 만들기와 참여'],['visit','방문 차량','방문 차량 미리 등록'],['vendor','업체 목록','건물·동네 업체 연락처'],['say','오늘 이웃 한마디','한 번 눌러 남기는 양해·소음 알림']];
 function fOn(k){return!(S.feat&&S.feat[k]===false);}
 function featBox(){var g=grp('기능 켜고 끄기');g.append(el('p','msg','이 건물에서 쓰지 않는 기능은 꺼 두면 입주민 화면에서 사라져요. 주차, 공지, 민원, 위험 알림은 항상 켜져 있어요.'));
 FEATS.forEach(function(f){g.append(swRow(f[1],f[2],fOn(f[0]),function(v){if(!S.feat)S.feat={};S.feat[f[0]]=v;save();render();toast(f[1]+(v?' 기능을 켰어요':' 기능을 껐어요'));}));});return g;}
@@ -2285,16 +2285,16 @@ function copyText(t,msg){function ok(){toast(msg);}
 function fb(){var ta=el('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(ta);ta.select();var done=false;try{done=document.execCommand('copy');}catch(e){}ta.remove();toast(done?msg:'복사하지 못했어요. 번호를 직접 적어 주세요.');}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();}
 function fee(){var mgr=S.role==='manager',f=S.fee;head('관리비',null,function(){go('home');});
-var g=grp('관리비 입금 계좌');
+var g=grp('내 관리비 계좌 · 나만 보기');
 if(f&&f.acct){var b=btn('acct','',function(){copyText(f.acct,'계좌번호를 복사했어요');});b.setAttribute('aria-label',f.bank+' '+f.acct+', 눌러서 계좌번호 복사');
 b.append(el('span','s',f.bank),el('b',null,f.acct),el('span','cp','눌러서 복사'));g.append(b);
-var fd=feeDue();[['예금주',f.holder],['납부일',f.day?'매월 '+f.day+'일'+(fd&&S.feeRemind!==false?(fd.n===0?' · 오늘':' · '+fd.n+'일 남음'):''):''],['납부 안내',f.memo]].forEach(function(x){if(!x[1])return;var r=el('div','irow');r.append(el('span',null,x[0]),el('b',null,x[1]));g.append(r);});
+var fd=feeDue();[['예금주',f.holder],['납부일',f.day?'매월 '+f.day+'일'+(fd&&S.feeRemind!==false?(fd.n===0?' · 오늘':' · '+fd.n+'일 남음'):''):''],['메모',f.memo]].forEach(function(x){if(!x[1])return;var r=el('div','irow');r.append(el('span',null,x[0]),el('b',null,x[1]));g.append(r);});
 if(f.day){var sr=swRow('남은 날 알려 주기','납부일 3일 전부터 홈에 표시해요',S.feeRemind!==false,function(v){S.feeRemind=v;save();render();});sr.style.borderTop='1px solid var(--line)';g.append(sr);}
 g.append(el('p','msg gnote','계좌번호를 누르면 복사돼요. 은행 앱에 붙여 넣어 보내면 돼요. 이 앱에서 결제되지는 않아요.'));}
-else g.append(el('p','msg',mgr?'아직 계좌를 등록하지 않았어요. 아래에 입력해 주세요.':'관리인이 아직 계좌를 등록하지 않았어요.'));
+else g.append(el('p','msg','아직 적어 둔 계좌가 없어요. 고지서나 계약서에 있는 계좌를 아래에 적어 두면, 매달 여기서 복사해 쓸 수 있어요.'));
 view.append(g);
-if(mgr){if(!FE)FE=f?{b:f.bank,a:f.acct,h:f.holder,m:f.memo,d:f.day?String(f.day):''}:{b:'',a:'',h:'',m:'',d:''};var fm=el('div','form'),er=el('p','msg err');
-fm.append(el('div','gt',f?'계좌 수정':'계좌 등록'),field('은행','text',FE.b,'예: ○○은행',function(v){FE.b=v;}),field('계좌번호','text',FE.a,'숫자와 - 만 입력',function(v){FE.a=v;}),field('예금주','text',FE.h,'예: ○○빌라 관리단',function(v){FE.h=v;}),field('매월 납부일 (선택)','tel',FE.d,'예: 1',function(v){FE.d=v;}),el('p','msg','1~31 사이 숫자예요. 납부일 3일 전부터 입주민 홈에 며칠 남았는지 보여요.'),field('납부 안내 (선택)','text',FE.m,'예: 자동이체 가능',function(v){FE.m=v;}),er,
+{if(!FE)FE=f?{b:f.bank,a:f.acct,h:f.holder,m:f.memo,d:f.day?String(f.day):''}:{b:'',a:'',h:'',m:'',d:''};var fm=el('div','form'),er=el('p','msg err');
+fm.append(el('div','gt',f?'계좌 수정':'계좌 적어 두기'),el('p','msg','내 폰에만 저장돼요. 이웃이나 관리인에게 보이지 않아요. 계좌는 고지서·계약서에서 직접 확인한 것만 적어 주세요.'),field('은행','text',FE.b,'예: ○○은행',function(v){FE.b=v;}),field('계좌번호','text',FE.a,'숫자와 - 만 입력',function(v){FE.a=v;}),field('예금주','text',FE.h,'예: 홍길동, ○○빌라 관리단',function(v){FE.h=v;}),field('매월 납부일 (선택)','tel',FE.d,'예: 1',function(v){FE.d=v;}),el('p','msg','1~31 사이 숫자예요. 납부일 3일 전부터 내 홈에 며칠 남았는지 보여요.'),field('메모 (선택)','text',FE.m,'예: 매달 5만 원, 수도 포함',function(v){FE.m=v;}),er,
 btn('btn','저장',function(){if(!FE.b.trim())return er.textContent='은행을 입력해 주세요.';if(FE.a.replace(/[^0-9]/g,'').length<8||/[^0-9\- ]/.test(FE.a))return er.textContent='계좌번호를 확인해 주세요. 숫자와 - 만 쓸 수 있어요.';if(!FE.h.trim())return er.textContent='예금주를 입력해 주세요.';var dd=String(FE.d||'').trim();if(dd&&(!/^\d{1,2}$/.test(dd)||+dd<1||+dd>31))return er.textContent='납부일은 1부터 31 사이 숫자로 입력해 주세요.';
 S.fee={bank:FE.b.trim(),acct:FE.a.trim(),holder:FE.h.trim(),memo:FE.m.trim(),day:dd?+dd:0};FE=null;save();render();toast('계좌를 저장했어요');}));
 if(f)fm.append(btn('btn2','계좌 삭제',function(){S.fee=null;FE=null;save();render();}));view.append(fm);}}
