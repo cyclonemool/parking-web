@@ -1250,8 +1250,21 @@ if(S.sb.sig!==sig)return sbRpcT('save_me',{p:mine}).then(function(){S.sb.sig=sig
 .then(function(){return sbRpcT('building_cars',{});})
 .then(function(rows){var sg=JSON.stringify([S.sb.ver,S.sb.appr,S.sb.out,S.sb.hasMgr,S.sb.pend,S.sb.mode,S.sb.approver]),ch=sbApply(rows)||sg!==S.sb.sg,was=S.sb.on===true&&!S.sb.err;S.sb.sg=sg;S.sb.on=true;S.sb.err='';S.sb.at=Date.now();sbPulled=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 if((ch||!was)&&(scr==='home'||scr==='lot'||scr==='me'))render();})
+.then(function(){return postSync();})
 .catch(function(e){if(S.sb){var had=S.sb.err;S.sb.err=String(e&&e.message||e).slice(0,80);if(!had&&(scr==='home'||scr==='me'))render();}})
 .then(function(){sbBusy=false;if(sbAgain){sbAgain=false;sbSchedule(400);}});}
+/* ---- 서버 연결 2단계: 공지를 같은 건물 이웃과 나눠 보기 ---- */
+function postSync(){if(!S.sb||!S.sb.on||S.sb.out||!sbOk()||!S.notices)return Promise.resolve();
+var p=Promise.resolve(),ch=false,isM=S.sb.role==='manager';
+(S.delq||[]).slice().forEach(function(sid){p=p.then(function(){return sbRpcT('post_delete',{p_id:sid});}).then(function(){S.delq=S.delq.filter(function(x){return x!==sid;});},function(){});});
+if(isM)S.notices.forEach(function(n){if(n.to!=='all'||n.remote||!(n.id>100000))return;if(n.sid&&!n.dirty)return;
+p=p.then(function(){return sbRpcT('post_save',{p_id:n.sid||null,p_kind:'notice',p_data:{title:n.title,body:n.body,at:n.at,pin:!!n.pin,push:!!n.push}});}).then(function(id){if(id)n.sid=id;n.dirty=false;},function(){});});
+return p.then(function(){return sbRpcT('post_list',{p_kind:'notice'});}).then(function(rows){rows=rows||[];var seen={};
+rows.forEach(function(r,i){seen[r.id]=1;var d=r.data||{},n=null;S.notices.forEach(function(x){if(x.sid===r.id)n=x;});
+if(!n){S.notices.push({id:Date.parse(r.created_at)*10+i%10,sid:r.id,title:d.title||'',body:d.body||'',at:d.at||Date.parse(r.created_at),to:'all',push:!!d.push,read:!!r.mine,pin:!!d.pin,remote:!r.mine});ch=true;}
+else if(!n.dirty&&(n.title!==(d.title||'')||n.body!==(d.body||'')||!!n.pin!==!!d.pin)){n.title=d.title||'';n.body=d.body||'';n.pin=!!d.pin;ch=true;}});
+var keep=S.notices.filter(function(n){return!n.sid||seen[n.sid];});if(keep.length!==S.notices.length){S.notices=keep;ch=true;}
+S.sb.posts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(ch&&(scr==='notice'||scr==='home'||scr==='nview'))render();},function(){});}
 function sbRpcT(f,b){return sbToken().then(function(t){return sbReq('/rest/v1/rpc/'+f,b,t);});}
 function sbSchedule(ms,force){clearTimeout(sbT);sbT=setTimeout(function(){sbSync(force);},ms||0);}
 function sbNote(){if(!S.sb)return'';if(S.sb.err)return S.sb.on?'서버에 연결하지 못했어요. 마지막으로 받은 정보예요.':'서버에 아직 연결하지 못했어요. 아래 차는 예시예요.';return S.sb.on?(devOn()?'지금은 개발자 테스트 건물이에요. 실제 이웃에게는 내 차가 안 보여요.':!sbOk()?'임시 등록 상태라 이웃의 차가 안 보이고, 내 차도 이웃에게 안 보여요.':'같은 주소로 가입한 이웃의 차가 실제로 보여요.'):'';}
@@ -1271,7 +1284,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 13:43';
+var BUILD='12-20 13:52';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1731,7 +1744,7 @@ var mgr=S.role==='manager';head('공지',null,function(){go('notice');});
 if(!mgr&&!n.read){n.read=true;save();}
 var c=el('div','form');if(n.pin){var pw=el('span','gtag');pw.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+QI.pin+'</svg>';pw.append('늘 보는 안내');c.append(pw);}
 c.append(el('h1',null,n.title),el('div','s',nmeta(n)),el('p','nbody full',n.body),likeBtn(n));view.append(c);
-if(mgr){var ng=el('div','grid2');ng.append(btn('btn2',n.pin?'안내 고정 해제':'늘 보는 안내로 고정',function(){n.pin=!n.pin;save();render();toast(n.pin?'늘 보는 안내로 고정했어요':'고정을 풀었어요');}),btn('btn2','삭제',function(){S.notices=S.notices.filter(function(x){return x.id!==n.id;});save();go('notice');}));view.append(ng);}
+if(mgr){var ng=el('div','grid2');ng.append(btn('btn2',n.pin?'안내 고정 해제':'늘 보는 안내로 고정',function(){n.pin=!n.pin;if(n.sid)n.dirty=true;save();sbSchedule(300,true);render();toast(n.pin?'늘 보는 안내로 고정했어요':'고정을 풀었어요');}),btn('btn2','삭제',function(){if(n.sid){if(!S.delq)S.delq=[];S.delq.push(n.sid);}S.notices=S.notices.filter(function(x){return x.id!==n.id;});save();sbSchedule(300,true);go('notice');}));view.append(ng);}
 view.append(btn('btn2','목록으로',function(){go('notice');}));}
 var N=null;
 function nwrite(){if(!N)N={t:'',b:'',all:true,to:{},push:true,pin:false};
@@ -1748,7 +1761,7 @@ cta.hidden=false;ctai.append(btn('btn','공지 올리기',function(){
 if(!N.t.trim())return er.textContent='제목을 입력해 주세요.';
 if(!N.b.trim())return er.textContent='내용을 입력해 주세요.';
 var to='all';if(!N.all){to=Object.keys(N.to).filter(function(k){return N.to[k];});if(!to.length)return er.textContent='받는 사람을 한 명 이상 골라 주세요.';}
-S.notices.push({id:Date.now(),title:N.t.trim(),body:N.b.trim(),at:Date.now(),to:to,push:N.push,read:false,pin:!!N.pin});save();N=null;go('notice');}));}
+S.notices.push({id:Date.now(),title:N.t.trim(),body:N.b.trim(),at:Date.now(),to:to,push:N.push,read:false,pin:!!N.pin});save();sbSchedule(300,true);N=null;go('notice');}));}
 
 /* ---- 민원·수리 요청, 방문 차량 ---- */
 var CATS=[['illegal','불법 주차'],['repair','수리'],['noise','소음'],['clean','청소'],['parking','주차'],['etc','기타']];
