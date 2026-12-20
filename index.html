@@ -1271,7 +1271,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 13:41';
+var BUILD='12-20 13:43';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1526,16 +1526,17 @@ return c;}
 var AUTO_HOLD=30*60000,AUTO_R=300,autoBusy=false,autoLast=0;
 function autoOn(){return!!(S.me&&!S.me.nocar&&S.auto&&S.me.home);}
 function autoOut(){S.parked=false;S.behind=null;S.mySlot=null;S.autoIn=false;flash='';save();toast('집에서 멀어져서 출차로 처리했어요');if(scr==='home'||scr==='lot'||scr==='me')render();}
+function webSay(t){if(S.voice===false)return;try{var u=new SpeechSynthesisUtterance(String(t).replace(/\d/g,function(d){return d+' ';}));u.lang='ko-KR';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 var FAKE=null,fakeT=null;
 function fakeSet(v){FAKE=v;clearTimeout(fakeT);if(v)fakeT=setTimeout(function(){FAKE=null;toast('시험 위치를 풀고 실제 위치로 돌아왔어요');if(scr==='me')render();},180000);autoLast=0;autoBusy=false;autoCheck();}
 function autoPos(){if(FAKE&&S.me&&S.me.home)return Promise.resolve(FAKE==='far'?{lat:S.me.home.lat+0.02,lng:S.me.home.lng}:{lat:S.me.home.lat,lng:S.me.home.lng});return getPos();}
 function autoCheck(){if(!autoOn()||autoBusy||(document.hidden&&!FAKE)||(!S.parked&&Date.now()<(S.autoHold||0))||Date.now()-autoLast<20000)return;
 autoBusy=true;autoLast=Date.now();
-autoPos().then(function(p){autoBusy=false;if(!autoOn())return;var dd=dist(p,S.me.home);if(S.parked){if(dd>AUTO_R+200)autoOut();return;}if(dd<=AUTO_R){S.parked=true;S.autoIn=true;flash='';save();toast('집 근처라서 입차로 처리했어요');if(FAKE){var A0=bgP();if(A0&&A0.test)A0.test({tip:TIPTXT||'',sub:TIPSUB||''}).catch(function(){});}if(scr==='home'||scr==='lot'||scr==='me')render();}}).catch(function(){autoBusy=false;});}
+autoPos().then(function(p){autoBusy=false;if(!autoOn())return;var dd=dist(p,S.me.home);if(S.parked){if(dd>AUTO_R+200)autoOut();return;}if(dd<=AUTO_R){S.parked=true;S.autoIn=true;flash='';save();toast('집 근처라서 입차로 처리했어요');if(FAKE){var A0=bgP();if(A0&&A0.test)A0.test({tip:TIPTXT||'',sub:TIPSUB||'',voice:S.voice!==false}).catch(function(){});else webSay((TIPTXT||'집 근처에 도착했어요')+'. '+(TIPSUB||''));}if(scr==='home'||scr==='lot'||scr==='me')render();}}).catch(function(){autoBusy=false;});}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){autoLast=0;autoCheck();}});
 setInterval(autoCheck,60000);
 function bgP(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AutoArrive;}
-function bgSync(){var A=bgP();if(A&&A.sync&&S)try{A.sync({parked:!!S.parked,holdUntil:S.autoHold||0,tip:TIPTXT||'',sub:TIPSUB||''});}catch(e){}}
+function bgSync(){var A=bgP();if(A&&A.sync&&S)try{A.sync({parked:!!S.parked,holdUntil:S.autoHold||0,tip:TIPTXT||'',sub:TIPSUB||'',voice:S.voice!==false});}catch(e){}}
 function bgApply(ask){var A=bgP();if(!A||!A.enable){S.bgStat='noplugin';return Promise.resolve();}
 if(!(S.auto&&S.autoBg&&S.me&&S.me.home)){S.bgStat='off';return A.disable().catch(function(){});}
 var h=S.me.home;
@@ -2328,6 +2329,7 @@ ag.append(swRow('집 근처에 오면 자동 입차','앱을 열었을 때 위�
 if(!S.me.home){var hb=btn('btn2 gbtn','지금 위치를 집으로 저장',function(){hb.textContent='위치를 확인하는 중이에요…';getPos().then(function(p){S.me.home=p;save();toast('집 위치를 저장했어요');render();},function(){toast('위치를 받지 못했어요. 위치 권한을 허용해 주세요.');render();});});}
 ag.append(el('p','msg',!S.me.home?'집 위치가 저장되어 있지 않아 자동 입차를 쓸 수 없어요. 건물 주차장에 있을 때 아래 버튼을 눌러 주세요.':S.auto?'집에서 300m 안에서 앱을 열면 "입차했어요"를 누르지 않아도 입차로 처리돼요. 출차 처리 후 30분 동안은 다시 자동 입차되지 않아요.':'꺼져 있어요. 홈에서 "입차했어요"를 직접 눌러 주세요.'));
 if(!S.me.home)ag.append(hb);
+ag.append(swRow('도착하면 목소리로 알려 주기','어디에 대면 좋은지 말로 읽어 줘요. 미디어 음량을 따라가요',S.voice!==false,function(v){S.voice=v;save();bgSync();}));
 if(S.auto&&S.me.home){ag.append(swRow('앱을 닫아도 자동 입차','도착하면 알림을 보내요',!!S.autoBg,function(v){S.autoBg=v;S.bgStat=v?'wait':'off';save();render();bgApply(v).then(function(){save();if(scr==='me')render();});}));
 ag.append(el('p','msg'+(S.autoBg&&S.bgStat&&S.bgStat!=='ok'&&S.bgStat!=='wait'?' err':''),!S.autoBg?'켜면 위치 권한을 \"항상 허용\"으로 요청해요. 앱을 열지 않아도 도착을 알아채고 알림을 보내요.':S.bgStat==='wait'?'권한을 확인하는 중이에요…':(BGMSG[S.bgStat]||'')));}
 view.append(ag,officeBox(),floorBox());
@@ -2336,8 +2338,8 @@ var dg=grp('개발자 테스트'),dv=S.dev||{on:false,code:''};dg.append(swRow('
 dg.append(el('div','lab','자동 입차·알림 시험'));
 if(autoOn()){var fg=el('div','btns'),f1=btn('btn2','멀어진 것처럼',function(){fakeSet('far');render();}),f2=btn('btn2','집에 온 것처럼',function(){fakeSet('near');render();});f1.style.flex=f2.style.flex='1';fg.append(f1,f2);
 dg.append(el('div','lab','위치 시험'),el('p','msg',FAKE?'지금 시험 위치: '+(FAKE==='far'?'집에서 2km쯤 떨어진 곳':'집 주차장')+'. 3분 뒤 실제 위치로 돌아와요. 내 차는 지금 '+(S.parked?'주차 중':'밖에 있음')+'이에요.':'실제로 움직이지 않고 자동 출차·입차를 시험해요. 폰의 진짜 위치는 바뀌지 않고, 이 앱만 3분 동안 그 자리에 있는 것처럼 굴어요.'),fg);if(FAKE)dg.append(btn('link','실제 위치로 돌아가기',function(){fakeSet(null);toast('실제 위치로 돌아왔어요');render();}));}
-dg.append(btn('btn2 gbtn','도착 알림 미리 보기',function(){var A=bgP(),tx=TIPTXT||'홈에서 어디에 대면 좋은지 알려 드려요';if(!A||!A.test){toast('폰 앱에서는 이렇게 와요: '+tx+(TIPSUB?' / '+TIPSUB:''));return;}
-A.info().then(function(inf){return inf.sdk>=33?A.requestPermissions({permissions:['notifications']}).catch(function(){}):null;}).then(function(){return A.test({tip:tx,sub:TIPSUB||''});}).then(function(){toast('알림을 보냈어요. 화면 위 알림창을 확인해 주세요.');},function(){toast('알림을 보내지 못했어요. 폰 설정에서 알림 권한을 허용해 주세요.');});}),el('p','msg','집 근처에 도착하면 오는 알림을 지금 바로 띄워 봐요. 입차 상태는 바뀌지 않아요.'));
+dg.append(btn('btn2 gbtn','도착 알림 미리 보기',function(){var A=bgP(),tx=TIPTXT||'홈에서 어디에 대면 좋은지 알려 드려요';if(!A||!A.test){toast('폰 앱에서는 이렇게 와요: '+tx+(TIPSUB?' / '+TIPSUB:''));webSay(tx+'. '+(TIPSUB||''));return;}
+A.info().then(function(inf){return inf.sdk>=33?A.requestPermissions({permissions:['notifications']}).catch(function(){}):null;}).then(function(){return A.test({tip:tx,sub:TIPSUB||'',voice:S.voice!==false});}).then(function(){toast('알림을 보냈어요. 화면 위 알림창을 확인해 주세요.');},function(){toast('알림을 보내지 못했어요. 폰 설정에서 알림 권한을 허용해 주세요.');});}),el('p','msg','집 근처에 도착하면 오는 알림을 지금 바로 띄워 봐요. 입차 상태는 바뀌지 않아요.'));
 if(dv.on){dg.append(field('테스트 코드','text',dv.code,'',function(v){v=String(v||'').replace(/[^0-9a-zA-Z가-힣]/g,'').slice(0,20);if(v.length>=2){S.dev={on:true,code:v};save();}}));dg.append(el('p','msg gnote','다른 폰에서도 이 스위치를 켜고 같은 코드를 넣으면 두 폰이 서로 보여요. 끄면 원래 건물로 돌아가요.'));}
 else dg.append(el('p','msg gnote','입차·출차를 마음껏 눌러 보고 싶을 때 켜세요. 실제 건물 이웃에게는 아무것도 안 보여요.'));
 if(!window.Capacitor){var np=String((parseInt(PF,10)||1)+1);dg.append(el('p','msg','지금 이 창은 '+(PF||'1')+'번 사람이에요. 새 창을 열면 다른 사람으로 처음부터 가입할 수 있어요.'),btn('btn2','다른 사람으로 새 창 열기',function(){window.open(location.pathname+'?p='+np,'_blank','width=430,height=880');}));}view.append(dg);
