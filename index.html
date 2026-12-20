@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 21:41';
+var BUILD='12-20 21:43';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1755,7 +1755,7 @@ var TMPE=null,TMPV=null;
 function tmp(){
 var ed0=TMPE!=null&&S.temps[TMPE];head(ed0?'메모 수정':'미등록 차량 메모',ed0?'':'나만 볼 수 있고, 나가는 순서에 "내 메모"로 표시돼요.',function(){TMPE=null;TMPV=null;go('home');},ed0?(ed0.plate||ed0.p4)+' 메모를 고쳐요':'앱에 없는 차를 메모해 두세요');
 var ed=TMPE!=null&&S.temps[TMPE]?S.temps[TMPE]:null;if(!ed)TMPE=null;
-if(!TMPV||(TMPV==='list'&&!S.temps.length&&false))TMPV=S.temps.length?'list':'new';
+if(!TMPV)TMPV='new';
 if(!ed){var sg2=optGrid([['new','새로 등록'],['list','등록한 차 '+S.temps.length+'대']],TMPV,function(v){TMPV=v;render();});sg2.className='grid2 seg2';view.append(sg2);}
 if(!ed&&TMPV==='list'&&!S.temps.length){var eg=grp();eg.append(el('p','msg','아직 메모한 차가 없어요. "새로 등록"에서 차 번호와 출차 시간을 적어 두세요.'));view.append(eg);}
 if(S.temps.length&&!ed&&TMPV==='list'){var lg=grp('내가 메모한 차 '+S.temps.length+'대'),lb=el('div','flist');lb.style.padding='0';lg.append(lb);
