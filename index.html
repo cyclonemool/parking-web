@@ -529,6 +529,23 @@ div.ct{cursor:default}
 .pinfo{display:flex;flex-direction:column;margin:-4px 0 4px}.pinfo>div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.pinfo>div:first-child{border-top:0}.pinfo span{color:var(--sub);flex:none}.pinfo b{font-weight:600;text-align:right;word-break:break-all}
 .bc.pc .shi{position:absolute;top:4px;left:5px;width:13px;height:13px;color:var(--pri)}.bc.pc .shi svg{display:block;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .pmemo{gap:10px;padding:4px 0 0}.pmemo[hidden],.cfm .btns[hidden]{display:none}.cfm .mbox{max-height:calc(100vh - 48px);overflow:auto}
+
+/* ---- 가벼운 판(토스 안): 토스 화면과 어울리는 색·모양 ---- */
+html.toss{--pri:#3182F6;--onpri:#FFFFFF;--acc:#3182F6;--onacc:#FFFFFF;--acc2:#1B64DA;--ink:#191F28;--mut:#6B7684;--sub:#4E5968;--page:#F2F4F6;--bg:#FFFFFF;--card:#FFFFFF;--soft:#F2F4F6;--tint:#E8F3FF;--line:#F2F4F6;--bd:#E5E8EB;--nb:#F2F4F6;--nf:#4E5968;--err:#F04452;--okb:#E5F8F0;--okf:#029359;--wb:#FFF3E0;--wf:#B25E00;--sh:none}
+html.toss body{font-family:'Toss Product Sans','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.02em}
+html.toss .grp,html.toss .card{border-radius:20px;box-shadow:none;border:0}
+html.toss .btn{border-radius:16px;min-height:56px;font-weight:600}
+html.toss .btn2{border-radius:14px;border:0;background:#F2F4F6;color:#4E5968;font-weight:600}
+html.toss .btnr{border-radius:14px}
+html.toss .pmain .hero:not(.plain){background:#3182F6;border-radius:20px}
+html.toss .ct[aria-pressed="true"],html.toss .cr[aria-pressed="true"],html.toss .wkc.tdy,html.toss .dsel .wkc.tdy{box-shadow:inset 0 0 0 1.5px #3182F6}
+html.toss .dayrow.tdy b{color:#3182F6}
+html.toss .mbox{border-radius:24px}
+html.toss input,html.toss textarea{border-radius:14px}
+html.toss .sw[aria-checked=true]{background:#3182F6}
+html.intoss .subh .nav>button:first-child{visibility:hidden}
+html.intoss{touch-action:manipulation}
+html.intoss .extsrv{display:none}
 </style>
 <style>/* required styles */
 
@@ -1210,6 +1227,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
 (function(){
 /* 가벼운 판(토스 같은 다른 앱 안에서 열 때): 주소 끝에 lite=1. 자동 입차·알림·목소리처럼 앱이 닫혀 있어도 도는 기능을 뺀다. */
 var LITE=/[?&]lite=1(&|$)/.test(location.search||'');
+/* 토스 안에서 열렸을 때만 window.AIT 가 있다(toss/bridge.js). 그때는 토스 위쪽 바가 뒤로 가기를 맡는다. */
+var AIT=window.AIT||null;
+if(LITE){document.documentElement.classList.add('toss');document.documentElement.setAttribute('data-theme','light');}
+if(AIT)document.documentElement.classList.add('intoss');
 var PF=(function(){var m=/[?&]p=([0-9a-z]{1,8})/i.exec(location.search||'');return m?m[1]:'';})();
 var KEY='parking-proto-v1'+(PF?'-p'+PF:'');
 function seed(){return{v:1,me:null,parked:false,temps:[],today:null,behind:null,nb:[
@@ -1339,7 +1360,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 14:38';
+var BUILD='12-20 15:10';
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
@@ -1665,6 +1686,7 @@ drawPlaces();
 var mgs=el('div','mgsel'),mgg=optGrid([['res','🏠 입주자예요'],['mgr','🔑 관리인이에요']],D.mgr?'mgr':'res',function(v){D.mgr=v==='mgr';Array.prototype.forEach.call(mgg.children,function(b,i){b.setAttribute('aria-pressed',String((i===1)===D.mgr));});});mgg.className='grid2';mgs.append(el('div','lab','나는'),mgg,el('p','msg','관리인은 건물을 관리하는 분만 골라 주세요. 건물마다 한 명이에요.'));
 var sb2=btn('btn2','도로명 주소 검색',function(){addrSearch(function(a,bn){D.addr=a;D.bname=bn;D.apos=null;D.aposFor='';ai.value=a;drawPlaces();bnEl.textContent=bn?'건물 이름: '+bn:'';bnEl.hidden=!bn;});}),bnEl=el('p','msg',D.bname?'건물 이름: '+D.bname:'');bnEl.hidden=!D.bname;
 var phA=!devOn()&&!(D.addrOk&&D.addrOkFor===D.addr.trim());
+sb2.classList.add('extsrv');
 if(phA){c.append(el('p','msg',editing?'바꿀 주소를 넣어 주세요.':'먼저 주소만 넣어 주세요. "다음"을 누르면 이 주소로 등록된 건물이 있는지 찾아 드려요.'),sb2,af,bnEl);}
 else if(!devOn()){var bs=el('div','bsum'),bd=el('div');bd.append(el('div','t',D.addr.trim()),el('div','s',D.binfo&&D.binfo.kept?'지금 등록된 건물'+(D.binfo.mode?' · '+(D.binfo.mode==='approve'?'수락한 사람만':'누구나 바로'):''):D.binfo&&D.binfo.exists?'이미 등록된 건물'+(D.binfo.seq>1?' ('+D.binfo.seq+'번째 모임)':'')+' · 이웃 '+(D.binfo.members||0)+'명 · '+(D.binfo.mode==='approve'?'수락한 사람만':'누구나 바로'):D.binfo?(D.binfo.dup?'같은 주소로 따로 만드는 새 모임':'새로 등록하는 건물')+' · 내가 임시 관리인 · '+((D.bmode||'approve')==='approve'?'수락한 사람만':'누구나 바로'):'주소를 확인하지 못했어요. 그대로 등록해요'));bs.append(bd,btn('link','주소 바꾸기',function(){D.addrOk=false;D.binfo=null;D.bid='';D.bnew=false;render();}));c.append(bs);
 if(D.binfo&&!D.binfo.exists){var nw=el('div','mgsel'),mt=function(v){return v==='approve'?'들어오려는 사람을 내가 한 명씩 수락해요.':'같은 주소를 넣은 사람은 바로 들어와요. 길가·공터처럼 관리할 사람이 없는 곳에 맞아요.';},bg=optGrid([['approve','🔒 수락한 사람만'],['open','🚪 누구나 바로']],D.bmode||'approve',function(v){D.bmode=v;Array.prototype.forEach.call(bg.children,function(b,i){b.setAttribute('aria-pressed',String((i===0)===(v==='approve')));});bm.textContent=mt(v);var q=c.querySelector('.bsum .s');if(q)q.textContent=(D.binfo.dup?'같은 주소로 따로 만드는 새 모임':'새로 등록하는 건물')+' · 내가 임시 관리인 · '+(v==='approve'?'수락한 사람만':'누구나 바로');}),bm=el('p','msg',mt(D.bmode||'approve'));bg.className='grid2';
@@ -2426,8 +2448,8 @@ function arm(){try{history.pushState({g:1},'');}catch(e){}}
 var exitEl=null;
 function closeExit(){if(exitEl){exitEl.remove();exitEl=null;}}
 function appPlugin(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;}
-function exitApp(){var A=appPlugin();closeExit();if(A&&A.exitApp){A.exitApp();return;}try{history.go(-2);}catch(e){}}
-function askExit(){if(exitEl)return;
+function exitApp(){var A=appPlugin();closeExit();if(AIT&&AIT.close){AIT.close();return;}if(A&&A.exitApp){A.exitApp();return;}try{history.go(-2);}catch(e){}}
+function askExit(){if(exitEl)return;if(AIT&&AIT.close){AIT.close();return;}
 exitEl=el('div','modal');var bx=el('div','mbox');bx.setAttribute('role','alertdialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-labelledby','exit-t');
 var t=el('div','big','앱을 종료할까요?');t.id='exit-t';
 var g=el('div','grid2'),no=btn('btn2','취소',closeExit),yes=btn('btn sm','종료',exitApp);g.append(no,yes);
@@ -2447,8 +2469,8 @@ if(scr==='reg'){if(regBack)regBack();else{editing=false;D=null;step=0;go('me');}
 if(scr==='lot'&&E.on){E.on=false;E.sel=null;E.merge=[];render();return;}
 if(scr!=='home'){VS=null;EV=null;FE=null;PW2=null;AL=null;CKF=null;BF=null;MH=null;go('home');return;}
 askExit();}
-window.addEventListener('popstate',function(){goBack();arm();});
-arm();
+if(AIT&&AIT.onBack)AIT.onBack(function(){goBack();});else{window.addEventListener('popstate',function(){goBack();arm();});
+arm();}
 (function(){var A=appPlugin();if(A&&A.addListener)A.addListener('backButton',function(){goBack();});})();
 
 
