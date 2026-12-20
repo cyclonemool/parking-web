@@ -59,7 +59,7 @@ textarea{padding:12px 16px;border:1px solid var(--bd);border-radius:8px;font:inh
 .dot{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--acc);margin-right:6px;vertical-align:middle}
 .new{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 canvas.lot{display:block;width:100%;aspect-ratio:352/400;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-.tools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.tools[hidden]{display:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:2px}.abar .chipbtn{flex:1;min-width:0;padding-left:4px;padding-right:4px}.abar .chipbtn:disabled{opacity:.4}.tools[hidden]{display:none}
 .chipbtn{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .chipbtn[aria-pressed=true]{background:var(--tint);border-color:var(--acc);color:var(--acc2);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:14px;height:14px;border-radius:4px;border:1px solid var(--bd)}
@@ -1252,7 +1252,7 @@ function seed(){return{v:1,me:null,parked:false,temps:[],today:null,behind:null,
 var S=null;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
 if(!S||S.v!==1)S=seed();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}bgSync();sbSchedule(1200);}
+function save(){if(E&&E.on)lotHist();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}bgSync();sbSchedule(1200);}
 
 /* ---- 서버(Supabase) 연결 1단계: 같은 건물 이웃의 주차 정보 ---- */
 var SB={url:'https://mgnbehtbjnornojrxfeb.supabase.co',key:'sb_publishable_KZrffFwZMAqRgWWd4WGndQ_EcAv_VfY'},SBK='parking-sb-auth'+(PF?'-p'+PF:''),sbBusy=false,sbT=null,sbAgain=false,sbPulled=0;
@@ -1372,7 +1372,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 18:57';
+var BUILD='12-20 19:06';
 var APPNO='';
 function verLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1783,6 +1783,7 @@ w.append(mid,bt);view.append(w);t=setTimeout(done,2600);}
 var cta=document.getElementById('cta'),ctai=cta.firstElementChild;
 /* ---- 건물 관리: 공지, 주차장 ---- */
 var LW=352,LH=400,SW=48,SH=32,GD=36,PW=16,GRID=8;
+function lotHist(){var j=JSON.stringify(curLotRec().d);if(j!==E.last){if(E.last){E.hist.push(E.last);if(E.hist.length>60)E.hist.shift();}E.last=j;}}
 function curLotRec(){var r=null;S.lots.forEach(function(x){if(x.id===S.lotId)r=x;});if(!r){r=S.lots[0];S.lotId=r.id;}return r;}
 function allSlots(){var a=[];S.lots.forEach(function(x){a=a.concat(x.d.slots);});return a;}
 function lotOfSlot(id){var r=null;S.lots.forEach(function(x){if(x.d.slots.some(function(s){return s.id===id;}))r=x;});return r;}
@@ -2312,10 +2313,10 @@ var HINTS={move:'요소를 눌러 고르고, 끌어서 옮겨요.',slot:'빈 곳
 function occ(id){if(S.mySlot===id)return{me:true};for(var i=0;i<S.nb.length;i++)if(S.nb[i].slot===id)return{n:S.nb[i]};return null;}
 function freeSlot(id){if(S.mySlot===id)S.mySlot=null;S.nb.forEach(function(n){if(n.slot===id)n.slot=null;});}
 function lot(){
-thead('주차장',hact(E.on?'편집 끝내기':'배치 편집',function(){E.on=!E.on;E.adv=E.on;E.sel=null;E.merge=[];E.tool='move';render();}));var LR=curLotRec(),L=LR.d;
+thead('주차장',hact(E.on?'저장':'배치 편집',function(){var was=E.on;E.on=!E.on;E.adv=E.on;E.sel=null;E.merge=[];E.tool='move';if(E.on){E.snap=E.last=JSON.stringify(curLotRec().d);E.hist=[];}else{save();toast('배치를 저장했어요');}render();}));var LR=curLotRec(),L=LR.d;
 if(S.lots.length>1||E.on){var lc=el('div','tools');lc.setAttribute('role','group');lc.setAttribute('aria-label','주차장 고르기');S.lots.forEach(function(x){var b=btn('chipbtn',x.name,function(){S.lotId=x.id;E.sel=null;E.merge=[];save();render();});b.setAttribute('aria-pressed',String(x.id===LR.id));lc.append(b);});
 if(E.on)lc.append(btn('chipbtn','+ 주차장 추가',function(){addLot();E.sel=null;E.merge=[];save();render();toast('주차장을 추가했어요. 이름과 배치를 바꿔 보세요');}));view.append(lc);}
-var tools=el('div','tools'),cv=el('canvas','lot'),panel=el('div','grp lotp'),kp=el('div','grp'),lgd=el('div','legend');
+var tools=el('div','tools'),abar=el('div','tools abar'),cv=el('canvas','lot'),panel=el('div','grp lotp'),kp=el('div','grp'),lgd=el('div','legend');
 [['--acc','내 차'],['--okb','나보다 늦게'],['--wb','나보다 먼저'],['--nb','정보 없음']].forEach(function(x){var it=el('span','lg'),sw=el('i');sw.style.background='var('+x[0]+')';it.append(sw,x[1]);lgd.append(it);});
 var dpr=window.devicePixelRatio||1;cv.width=LW*dpr;cv.height=LH*dpr;cv.setAttribute('role','img');cv.setAttribute('aria-label','주차장 배치도');
 if(E.on&&E.adv)cv.style.touchAction='none';
@@ -2358,11 +2359,15 @@ if(E.merge[0][0]==='s'){var ss=idx.map(function(i){return L.slots[i];}),x1=Math.
 ss.forEach(function(s){freeSlot(s.id);});idx.reverse().forEach(function(i){L.slots.splice(i,1);});L.slots.push({id:L.n++,x:x1,y:y1,w:x2-x1,h:y2-y1,label:ss[0].label,type:ss[0].type});}
 else{var as=idx.map(function(i){return L.areas[i];}),rects=[];as.forEach(function(a){rects=rects.concat(a.rects);});idx.reverse().forEach(function(i){L.areas.splice(i,1);});L.areas.push({rects:rects,type:as[0].type});}
 E.merge=[];E.sel=null;save();refresh();}
+function setL(j){var o=JSON.parse(j);Object.keys(L).forEach(function(k){delete L[k];});Object.keys(o).forEach(function(k){L[k]=o[k];});E.last=j;}
 function refresh(){draw();
 kp.hidden=lgd.hidden=E.on;kp.textContent='';var used=L.slots.filter(function(x){return occ(x.id);}).length,kk=el('div','kpis');[[L.slots.length,'전체 칸'],[used,'주차 중'],[L.slots.length-used,'빈자리']].forEach(function(x){var d=el('div');d.append(el('b',null,String(x[0])),el('span',null,x[1]));kk.append(d);});kp.append(kk);
 tools.textContent='';tools.hidden=!(E.on&&E.adv);
 if(E.on&&E.adv)TOOLS.forEach(function(t){var b=btn('chipbtn',t[1],function(){E.tool=t[0];E.merge=[];E.sel=null;refresh();});b.setAttribute('aria-pressed',String(E.tool===t[0]));tools.append(b);});
 panel.textContent='';
+abar.textContent='';abar.hidden=!E.on;
+if(E.on){var hs=E.sel,ub=btn('chipbtn','되돌리기',function(){if(!E.hist||!E.hist.length)return;setL(E.hist.pop());E.sel=null;E.merge=[];save();refresh();}),cb=btn('chipbtn','복제',function(){if(!hs)return;var a=arr(hs.k),o=JSON.parse(JSON.stringify(a[hs.i]));if(hs.k==='area')o.rects.forEach(function(r){r.x+=GRID*2;r.y+=GRID*2;});else{var ow=hs.k==='slot'?(o.w||SW):hs.k==='gate'?GD:PW,oh=hs.k==='slot'?(o.h||SH):hs.k==='gate'?GD:PW;o.x=o.x+ow+GRID<=LW-ow?o.x+ow+GRID:Math.max(0,o.x-ow-GRID);o.y=cl(o.y,LH-oh);}if(hs.k==='slot'){o.id=L.n++;var mm=/^(.*?)(\d+)$/.exec(o.label||'');if(mm){var nx=+mm[2];do{nx++;}while(L.slots.some(function(z){return z.label===mm[1]+nx;}));o.label=mm[1]+nx;}}a.push(o);E.sel={k:hs.k,i:a.length-1};save();refresh();}),db=btn('chipbtn','지우기',function(){if(!hs)return;removeAt(hs);E.sel=null;save();refresh();}),xb=btn('chipbtn','취소',function(){function undoAll(){setL(E.snap);E.on=false;E.adv=false;E.sel=null;E.merge=[];save();render();toast('편집 전으로 되돌렸어요');}if(JSON.stringify(L)===E.snap){E.on=false;E.adv=false;E.sel=null;render();}else confirmBox('편집을 취소할까요?','이번에 바꾼 배치가 모두 편집 전으로 돌아가요.','편집 취소',undoAll);});
+ub.disabled=!(E.hist&&E.hist.length);cb.disabled=db.disabled=!hs;abar.append(ub,cb,db,xb);}
 var s=E.sel&&E.sel.k==='slot'?L.slots[E.sel.i]:null;
 function quick(){if(!E.gr){E.gr=2;E.gc=5;}
 function stp(label,key,min,max){var r=el('div','stp'),d=el('div'),m=btn('','\u2212',function(){E[key]--;refresh();}),pl=btn('','+',function(){E[key]++;refresh();});m.disabled=E[key]<=min;pl.disabled=E[key]>=max;m.setAttribute('aria-label',label+' 줄이기');pl.setAttribute('aria-label',label+' 늘리기');d.append(m,el('b',null,String(E[key])),pl);r.append(el('span',null,label),d);return r;}
@@ -2415,7 +2420,7 @@ function up(){if(!E.on)return;
 if(E.rect){var x=Math.min(E.rect.x1,E.rect.x2),y=Math.min(E.rect.y1,E.rect.y2),w=Math.abs(E.rect.x2-E.rect.x1),h=Math.abs(E.rect.y2-E.rect.y1);if(w>=8&&h>=8){L.areas.push({rects:[{x:x,y:y,w:w,h:h}],type:E.rect.type});E.sel={k:'area',i:L.areas.length-1};save();}E.rect=null;refresh();return;}
 if(E.drag){E.drag=null;save();}}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-view.append(kp,tools,cv,lgd,panel);
+view.append(kp,tools,cv,abar,lgd,panel);
 if(E.on){var mg=grp('이 주차장');mg.append(field('주차장 이름','text',LR.name,'예: 지하 1층, 건물 뒤편',function(v){LR.name=v.trim()||'주차장';save();}));
 if(S.lots.length>1){var dl=btn('btn2 gbtn','이 주차장 삭제',function(){confirmBox('이 주차장을 삭제할까요?',LR.name+'\n칸과 주차 등록이 모두 사라져요.','삭제',function(){L.slots.forEach(function(sl){freeSlot(sl.id);});S.lots=S.lots.filter(function(x){return x.id!==LR.id;});S.lotId=S.lots[0].id;E.sel=null;save();render();toast('주차장을 삭제했어요');});});dl.style.marginTop='12px';mg.append(dl);}
 else mg.append(el('p','msg','주차장이 여러 곳이면 위의 "+ 주차장 추가"로 더 만들 수 있어요.'));mg.lastChild.style.paddingTop=mg.lastChild.tagName==='P'?'10px':'';view.append(mg);}
