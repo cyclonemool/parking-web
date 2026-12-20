@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 19:15';
+var BUILD='12-20 20:41';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1501,7 +1501,7 @@ var allW=!best&&cars.length&&avo.length===cars.length;if(allW){ttl=cars.length>1
 var tsub=avt||(!best&&cars.length?'막지 않게 빈자리에 대 주세요':'');
 function avoEl(){var a=el('div','havo');a.append(el('b',null,'피할 곳'),el('span',null,avt+'. 나보다 먼저 나가는 차예요.'));return a;}
 if(TIPTXT!==ttl||TIPSUB!==tsub){TIPTXT=ttl;TIPSUB=tsub;bgSync();}
-if(!S.parked){var e=el('div','hero'),hold=S.autoArm===false;e.append(el('div','eyebrow','출차 중'),el('div','big',ttl),el('p','msg',why+' '+(autoOn()?(hold?'지금은 위의 "입차했어요"를 눌러 주세요. 집에서 500m 넘게 나갔다 오면 자동 입차가 다시 켜져요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 위의 "입차했어요"를 눌러 주세요.')));if(avt)e.append(avoEl());g1.append(e);}
+if(!S.parked){var e=el('div','hero'),hold=S.autoArm===false;e.append(el('div','eyebrow','출차 중'),el('div','big',ttl),el('p','msg',why+' '+(autoOn()?(hold?'지금은 위의 "입차했어요"를 눌러 주세요. 집에서 100m 넘게 나갔다 오면 자동 입차가 다시 켜져요.':'집 근처에 오면 자동으로 입차돼요.'):'도착하면 위의 "입차했어요"를 눌러 주세요.')));if(avt)e.append(avoEl());g1.append(e);}
 else{
 var h=el('div','hero'),more=cars.filter(function(c){return c.st[1]==='ok';}).length-1;
 h.append(el('div','eyebrow','오늘 내 자리'),el('div','big',ttl),el('p','msg',why+(best&&more>0&&bestDay===null?' 이 차 말고도 초록색 차 '+more+'대 뒤는 괜찮아요.':'')));if(avt)h.append(avoEl());
@@ -1632,7 +1632,7 @@ if(h)homeM=L.circleMarker([h.lat,h.lng],{radius:7,color:'#fff',weight:3,fillColo
 locate();},0);
 return c;}
 
-var AUTO_R=300,autoBusy=false,autoLast=0;
+var AUTO_R=100,AUTO_GAP=30,autoBusy=false,autoLast=0;
 function autoOn(){return!LITE&&!!(S.me&&!S.me.nocar&&S.auto&&S.me.home);}
 function autoOut(){S.autoArm=true;S.parked=false;S.behind=null;S.mySlot=null;S.autoIn=false;flash='';save();toast('집에서 멀어져서 출차로 처리했어요');if(scr==='home'||scr==='lot'||scr==='me')render();}
 function webSay(t){if(S.voice===false)return;try{var u=new SpeechSynthesisUtterance(String(t).replace(/\d/g,function(d){return d+' ';}));u.lang='ko-KR';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
@@ -1641,7 +1641,7 @@ function fakeSet(v){FAKE=v;clearTimeout(fakeT);if(v)fakeT=setTimeout(function(){
 function autoPos(){if(FAKE&&S.me&&S.me.home)return Promise.resolve(FAKE==='far'?{lat:S.me.home.lat+0.02,lng:S.me.home.lng}:{lat:S.me.home.lat,lng:S.me.home.lng});return getPos();}
 function autoCheck(){if(!autoOn()||autoBusy||(document.hidden&&!FAKE)||Date.now()-autoLast<20000)return;
 autoBusy=true;autoLast=Date.now();
-autoPos().then(function(p){autoBusy=false;if(!autoOn())return;var dd=dist(p,S.me.home);if(S.parked){if(dd>AUTO_R+200)autoOut();return;}if(dd>AUTO_R+200&&S.autoArm===false){S.autoArm=true;save();return;}if(dd<=AUTO_R&&S.autoArm!==false){S.parked=true;S.autoIn=true;flash='';save();toast('집 근처라서 입차로 처리했어요');if(FAKE){var A0=bgP();if(A0&&A0.test)A0.test({tip:TIPTXT||'',sub:TIPSUB||'',voice:S.voice!==false}).catch(function(){});else webSay((TIPTXT||'집 근처에 도착했어요')+'. '+(TIPSUB||''));}if(scr==='home'||scr==='lot'||scr==='me')render();}}).catch(function(){autoBusy=false;});}
+autoPos().then(function(p){autoBusy=false;if(!autoOn())return;var dd=dist(p,S.me.home);if(S.parked){if(dd>AUTO_R+AUTO_GAP)autoOut();return;}if(dd>AUTO_R+AUTO_GAP&&S.autoArm===false){S.autoArm=true;save();return;}if(dd<=AUTO_R&&S.autoArm!==false){S.parked=true;S.autoIn=true;flash='';save();toast('집 근처라서 입차로 처리했어요');if(FAKE){var A0=bgP();if(A0&&A0.test)A0.test({tip:TIPTXT||'',sub:TIPSUB||'',voice:S.voice!==false}).catch(function(){});else webSay((TIPTXT||'집 근처에 도착했어요')+'. '+(TIPSUB||''));}if(scr==='home'||scr==='lot'||scr==='me')render();}}).catch(function(){autoBusy=false;});}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){autoLast=0;autoCheck();}});
 setInterval(autoCheck,60000);
 function bgP(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AutoArrive;}
@@ -2447,7 +2447,7 @@ wg0.append(el('p','msg gnote','꺼 둔 요일은 나가는 순서에서 맨 뒤�
 var ag=grp('자동 입차');if(m.nocar||LITE)ag.hidden=true;
 ag.append(swRow('집 근처에 오면 자동 입차','앱을 열었을 때 위치로 확인해요',!!S.auto,function(v){S.auto=v;if(v){S.autoArm=true;autoLast=0;}save();render();bgApply(false).then(function(){save();if(scr==='me')render();});}));
 if(!S.me.home){var hb=btn('btn2 gbtn','지금 위치를 집으로 저장',function(){hb.textContent='위치를 확인하는 중이에요…';getPos().then(function(p){S.me.home=p;save();toast('집 위치를 저장했어요');render();},function(){toast('위치를 받지 못했어요. 위치 권한을 허용해 주세요.');render();});});}
-ag.append(el('p','msg',!S.me.home?'집 위치가 저장되어 있지 않아 자동 입차를 쓸 수 없어요. 건물 주차장에 있을 때 아래 버튼을 눌러 주세요.':S.auto?'집에서 300m 안에서 앱을 열면 "입차했어요"를 누르지 않아도 입차로 처리돼요. 출차 처리 후 30분 동안은 다시 자동 입차되지 않아요.':'꺼져 있어요. 홈에서 "입차했어요"를 직접 눌러 주세요.'));
+ag.append(el('p','msg',!S.me.home?'집 위치가 저장되어 있지 않아 자동 입차를 쓸 수 없어요. 건물 주차장에 있을 때 아래 버튼을 눌러 주세요.':S.auto?'집에서 100m 안에서 앱을 열면 "입차했어요"를 누르지 않아도 입차로 처리돼요. 출차 처리 후 30분 동안은 다시 자동 입차되지 않아요.':'꺼져 있어요. 홈에서 "입차했어요"를 직접 눌러 주세요.'));
 if(!S.me.home)ag.append(hb);
 ag.append(swRow('도착하면 목소리로 알려 주기','어디에 대면 좋은지 말로 읽어 줘요. 미디어 음량을 따라가요',S.voice!==false,function(v){S.voice=v;save();bgSync();}));
 if(S.auto&&S.me.home){ag.append(swRow('앱을 닫아도 자동 입차','도착하면 알림을 보내요',!!S.autoBg,function(v){S.autoBg=v;S.bgStat=v?'wait':'off';save();render();bgApply(v).then(function(){save();if(scr==='me')render();});}));
