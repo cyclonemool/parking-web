@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 21:43';
+var BUILD='12-20 21:45';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1808,15 +1808,7 @@ L.areas=[{rects:[{x:0,y:0,w:352,h:8}],type:'wall'},{rects:[{x:0,y:392,w:352,h:8}
 var gap=6,w=Math.min(SW,Math.floor((320-(cols-1)*gap)/cols)),x0=Math.round(8+(336-(cols*w+(cols-1)*gap))/2),pairs=Math.ceil(rows/2),LNH=40,vg=8,H=rows*SH+pairs*LNH+(rows+pairs-1)*vg,y=Math.round(8+(384-H)/2),r=0,first=true;
 function line(yy){var nm=String.fromCharCode(65+r);for(var i=0;i<cols;i++)L.slots.push({id:L.n++,x:x0+i*(w+gap),y:yy,w:w,h:SH,label:nm+(i+1),type:'general'});r++;}
 for(var p=0;p<pairs;p++){line(y);y+=SH+vg;L.areas.push({rects:[{x:8,y:y,w:336,h:LNH}],type:'lane'});if(first){L.gates.push({x:300,y:y+2,kind:'entrance'},{x:16,y:y+2,kind:'exit'});first=false;}y+=LNH+vg;if(r<rows){line(y);y+=SH+vg;}}}
-function defLot(){var L={slots:[],areas:[],gates:[],pillars:[],n:1,pn:2},i;
-function sl(x,y,label,type){L.slots.push({id:L.n++,x:x,y:y,label:label,type:type||'general'});}
-L.areas.push({rects:[{x:0,y:0,w:352,h:8}],type:'wall'},{rects:[{x:0,y:392,w:352,h:8}],type:'wall'},{rects:[{x:0,y:0,w:8,h:400}],type:'wall'},{rects:[{x:344,y:0,w:8,h:400}],type:'wall'},{rects:[{x:8,y:176,w:336,h:56}],type:'lane'});
-for(i=0;i<6;i++)sl(16+i*54,24,'A'+(i+1));
-for(i=0;i<6;i++)sl(16+i*54,64,'B'+(i+1));
-for(i=0;i<6;i++)sl(16+i*54,320,'C'+(i+1),i===0?'disabled':i===1?'ev':'general');
-L.gates.push({x:296,y:186,kind:'entrance'},{x:20,y:186,kind:'exit'});
-L.pillars.push({x:168,y:120,label:'1'},{x:168,y:272,label:'2'});
-return L;}
+function defLot(){var L={slots:[],areas:[],gates:[],pillars:[],n:1,pn:1};genLot(L,1,5);return L;}
 function seedGuide(){if(!S.guideSeed){S.guideSeed=1;S.notices.push({id:7,title:'우리 건물 생활 안내 (예시)',body:'쓰레기: 일반 쓰레기는 종량제 봉투에 담아 1층 수거함에 버려요.\n공동현관: 비밀번호는 관리인에게 물어봐 주세요.\n주차: 방문 차량은 앱에서 미리 등록해 주세요.\n비상 연락: 내 정보의 건물 관리인 번호로 전화해 주세요.',at:Date.now()-86400000*3,to:'all',push:false,read:true,pin:true});}}
 function migrate(){if(!S.role)S.role='resident';if(S.mySlot===undefined)S.mySlot=null;if(S.behind===undefined)S.behind=null;
 if(!S.lots){if(!S.lot){S.lot=defLot();var m={'5821':2,'3047':4,'9102':5};S.nb.forEach(function(n){if(n.slot===undefined)n.slot=m[n.p4]||null;});}S.lots=[{id:1,name:'주차장',d:S.lot}];S.lotId=1;delete S.lot;}
