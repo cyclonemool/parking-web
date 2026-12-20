@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 21:38';
+var BUILD='12-20 21:39';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1753,9 +1753,9 @@ function plateOk(v){var x=String(v||'').replace(/\s/g,'');return /^\d{4}$/.test(
 function plateFmt(v){var x=String(v||'').replace(/\s/g,'');return x.length>4?x.slice(0,-4)+' '+x.slice(-4):x;}
 var TMPE=null;
 function tmp(){
-head('미등록 차량 메모','나만 볼 수 있고, 나가는 순서에 "내 메모"로 표시돼요.',function(){TMPE=null;go('home');},'앱에 없는 차를 메모해 두세요');
+var ed0=TMPE!=null&&S.temps[TMPE];head(ed0?'메모 수정':'미등록 차량 메모',ed0?'':'나만 볼 수 있고, 나가는 순서에 "내 메모"로 표시돼요.',function(){TMPE=null;go('home');},ed0?(ed0.plate||ed0.p4)+' 메모를 고쳐요':'앱에 없는 차를 메모해 두세요');
 var ed=TMPE!=null&&S.temps[TMPE]?S.temps[TMPE]:null;if(!ed)TMPE=null;
-if(S.temps.length){var lg=grp('내가 메모한 차 '+S.temps.length),lb=el('div','flist');lb.style.padding='0';lg.append(lb);
+if(S.temps.length&&!ed){var lg=grp('내가 메모한 차 '+S.temps.length),lb=el('div','flist');lb.style.padding='0';lg.append(lb);
 S.temps.forEach(function(x,k){var r=el('div','frow'+(ed===x?' me':''));r.style.cursor='default';var w=el('b','fc',x.plate||x.p4),t=el('span','ft','출차 '+x.out+(x.home?' · '+x.home:'')+(x.tel?' · '+x.tel:''));
 var eb=btn('link',ed===x?'수정 중':'수정',function(){TMPE=k;render();window.scrollTo(0,0);});eb.setAttribute('aria-label',(x.plate||x.p4)+' 메모 수정');eb.style.cssText='flex:none;min-height:44px;padding:0 6px';
 var db=btn('link','삭제',function(){S.temps.splice(k,1);TMPE=null;save();render();});db.setAttribute('aria-label',(x.plate||x.p4)+' 메모 삭제');db.style.cssText='flex:none;min-height:44px;padding:0 6px;color:#C4353A';
@@ -1766,7 +1766,7 @@ btn('btn',ed?'수정한 내용 저장하기':'메모 저장하기',function(){if
 if(!T.o)return er.textContent='예상 출차 시간을 입력해 주세요.';
 var o={p4:T.p.replace(/\s/g,'').slice(-4),plate:plateFmt(T.p),out:T.o,tel:T.t.trim(),home:T.h.trim()};
 if(ed){S.temps[TMPE]=o;TMPE=null;save();toast('메모를 고쳤어요');render();}else{S.temps.push(o);save();go('home');}}));
-if(ed)c.append(btn('btn2','수정 그만두기',function(){TMPE=null;render();}));
+if(ed){c.append(btn('btn2','수정 그만두기',function(){TMPE=null;render();}));var dl=btn('link','삭제',function(){S.temps.splice(TMPE,1);TMPE=null;save();render();});dl.setAttribute('aria-label','이 메모 삭제');dl.style.color='#C4353A';c.append(dl);}
 view.append(c);}
 
 function today(){
