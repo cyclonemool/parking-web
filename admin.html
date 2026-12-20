@@ -36,6 +36,7 @@ input{font:inherit;font-size:18px;letter-spacing:.2em;text-align:center;width:16
 .bars div{flex:1;min-width:0;background:var(--pri);border-radius:4px 4px 0 0;position:relative;min-height:2px}
 .bars div i{position:absolute;left:0;right:0;top:-18px;text-align:center;font-style:normal;font-size:11px;color:var(--sub)}
 .bl{display:flex;gap:6px;font-size:10.5px;color:var(--mut);margin-top:4px}.bl span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.tabs{display:flex;gap:6px;background:#E9EDF1;border-radius:14px;padding:4px;margin-bottom:14px}.tabs button{flex:1;background:none;color:var(--sub);min-height:44px;border-radius:10px;font-size:15px}.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -53,11 +54,25 @@ input{font:inherit;font-size:18px;letter-spacing:.2em;text-align:center;width:16
 </div>
 
 <div id="dash" hidden>
-  <div class="card"><h2>지금</h2><div class="kp" id="kp"></div></div>
-  <div class="card"><h2>올라온 글</h2><div class="kp" id="pk"></div></div>
-  <div class="card"><h2>최근 14일 새로 생긴 건물</h2><div id="nb"></div></div>
-  <div class="card"><h2>건물 목록 <span class="tag" id="bn"></span></h2><div class="row" style="margin-bottom:8px"><label style="font-size:14px;color:var(--sub)"><input type="checkbox" id="hidet" style="width:auto;height:auto;margin-right:6px" checked>시험용 건물 숨기기</label></div><div class="tw"><table><thead><tr><th>주소</th><th class="n">입주민</th><th class="n">차</th><th class="n">주차 중</th><th class="n">마지막 사용</th><th class="n">만든 날</th><th></th></tr></thead><tbody id="bl"></tbody></table></div></div>
-  <div class="card"><h2>다른 기기도 운영자로 쓰기</h2><p class="msg">폰에서도 이 페이지를 보려면 아래 버튼으로 코드를 만들고, 폰에서 이 주소를 열어 코드를 넣어 주세요. 코드는 10분 동안 한 번만 쓸 수 있어요.</p><div class="row"><button class="b2" id="inv">기기 추가 코드 만들기</button><span class="code" id="invc" role="status"></span></div></div>
+  <nav class="tabs" role="tablist" aria-label="운영자 메뉴">
+    <button role="tab" id="t-home" aria-controls="p-home">홈</button>
+    <button role="tab" id="t-bld" aria-controls="p-bld">건물 관리</button>
+    <button role="tab" id="t-set" aria-controls="p-set">설정</button>
+  </nav>
+  <section id="p-home" role="tabpanel" aria-labelledby="t-home">
+    <div class="card"><h2>지금</h2><div class="kp" id="kp"></div></div>
+    <div class="card"><h2>올라온 글</h2><div class="kp" id="pk"></div></div>
+    <div class="card"><h2>최근 14일 새로 생긴 건물</h2><div id="nb"></div></div>
+    <div class="card"><h2>최근에 쓴 건물</h2><div class="tw"><table><thead><tr><th>주소</th><th class="n">입주민</th><th class="n">주차 중</th><th class="n">마지막 사용</th></tr></thead><tbody id="rc"></tbody></table></div><div class="row" style="margin-top:10px"><button class="b2 sm" id="gob">건물 전체 보기·관리</button></div></div>
+  </section>
+  <section id="p-bld" role="tabpanel" aria-labelledby="t-bld" hidden>
+    <div class="card"><h2>건물 목록 <span class="tag" id="bn"></span></h2><div class="row" style="margin-bottom:8px"><label style="font-size:14px;color:var(--sub)"><input type="checkbox" id="hidet" style="width:auto;height:auto;margin-right:6px" checked>시험용 건물 숨기기</label></div><div class="tw"><table><thead><tr><th>주소</th><th class="n">입주민</th><th class="n">관리인</th><th class="n">차</th><th class="n">주차 중</th><th class="n">마지막 사용</th><th class="n">만든 날</th><th></th></tr></thead><tbody id="bl"></tbody></table></div></div>
+  </section>
+  <section id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
+    <div class="card"><h2>다른 기기도 운영자로 쓰기</h2><p class="msg">폰에서도 이 페이지를 보려면 아래 버튼으로 코드를 만들고, 폰에서 이 주소를 열어 코드를 넣어 주세요. 코드는 10분 동안 한 번만 쓸 수 있어요.</p><div class="row"><button class="b2" id="inv">기기 추가 코드 만들기</button><span class="code" id="invc" role="status"></span></div></div>
+    <div class="card"><h2>운영자로 등록된 기기 <span class="tag" id="an"></span></h2><div class="tw"><table><thead><tr><th>기기</th><th class="n">등록한 때</th></tr></thead><tbody id="al"></tbody></table></div><p class="msg">여기 없는 기기에서는 숫자도 건물 목록도 볼 수 없어요. 모르는 기기가 보이면 바로 알려 주세요.</p></div>
+    <div class="card"><h2>이 기기</h2><p class="msg">이 브라우저의 사이트 데이터를 지우면 운영자 등록이 풀려요. PC를 꺼도 등록은 남아 있어요.</p><p class="msg" style="font-size:12px;word-break:break-all">기기 번호: <span id="uid2"></span></p></div>
+  </section>
   <div class="row"><button class="b2" id="re">새로 고침</button></div>
 </div>
 <p class="msg err" id="err" role="alert"></p>
@@ -86,12 +101,14 @@ function draw(){var d=DATA;$('at').textContent=d.at+' 기준 · 사람별 정보
   var nb=$('nb');nb.textContent='';if(!d.new_buildings.length)nb.append(el('p','msg','최근 14일 동안 새로 생긴 건물이 없어요.'));
   else{var mx=Math.max.apply(null,d.new_buildings.map(function(x){return x.n;})),bs=el('div','bars'),ls=el('div','bl');bs.setAttribute('role','img');bs.setAttribute('aria-label','날짜별 새 건물 수: '+d.new_buildings.map(function(x){return x.d+' '+x.n+'곳';}).join(', '));
     d.new_buildings.forEach(function(x){var b=el('div');b.style.height=Math.max(4,Math.round(x.n/mx*70))+'px';b.append(el('i',null,String(x.n)));bs.append(b);ls.append(el('span',null,x.d));});nb.append(bs,ls);}
+  var rc=$('rc');rc.textContent='';var rr=d.list.filter(function(x){return!isTest(x.addr);}).slice(0,5);if(!rr.length){var t0=el('tr'),c0=el('td',null,'아직 실제 건물이 없어요.');c0.colSpan=4;t0.append(c0);rc.append(t0);}rr.forEach(function(x){var tr=el('tr'),a=el('td',null,x.addr);if(x.blocked)a.append(el('span','tag red','막음'));tr.append(a,el('td','n',String(x.members)),el('td','n',String(x.parked)),el('td','n',x.last||'-'));rc.append(tr);});
+  var al=$('al');al.textContent='';var ad=d.admins||[];$('an').textContent=ad.length+'대';ad.forEach(function(x){var tr=el('tr'),a=el('td',null,x.note||'이름 없음');if(x.me)a.append(el('span','tag','지금 이 기기'));tr.append(a,el('td','n',x.created));al.append(tr);});
   var hide=$('hidet').checked,rows=d.list.filter(function(x){return!hide||!isTest(x.addr);}),tb=$('bl');tb.textContent='';$('bn').textContent=rows.length+'곳';
-  if(!rows.length){var tr=el('tr'),td=el('td',null,'보여 줄 건물이 없어요.');td.colSpan=7;tr.append(td);tb.append(tr);}
+  if(!rows.length){var tr=el('tr'),td=el('td',null,'보여 줄 건물이 없어요.');td.colSpan=8;tr.append(td);tb.append(tr);}
   rows.forEach(function(x){var tr=el('tr'),a=el('td',null,x.addr+(x.seq>1?' ('+x.seq+')':''));if(isTest(x.addr))a.append(el('span','tag','시험용'));if(x.blocked)a.append(el('span','tag red','막음'));
     var op=OPEN===x.id,mb=el('button','b2 sm',op?'닫기':'관리');mb.setAttribute('aria-expanded',String(op));mb.setAttribute('aria-label',x.addr+' 관리');mb.addEventListener('click',function(){OPEN=op?null:x.id;MEM=null;ASK=null;draw();if(!op)rpc('admin_building',{p_id:x.id}).then(function(m){if(OPEN===x.id){MEM=m;draw();}},fail);});var c=el('td','n');c.append(mb);
-    tr.append(a,el('td','n',String(x.members)),el('td','n',String(x.cars)),el('td','n',String(x.parked)),el('td','n',x.last||'-'),el('td','n',x.created),c);tb.append(tr);
-    if(op){var r2=el('tr'),d2=el('td','mg');d2.colSpan=7;r2.append(d2);tb.append(r2);panel(d2,x);}});}
+    var mg=el('td','n',String(x.mgrs==null?'-':x.mgrs));if(x.mgrs===0&&x.members>0){mg.textContent='없음';mg.style.color='#C4353A';}tr.append(a,el('td','n',String(x.members)),mg,el('td','n',String(x.cars)),el('td','n',String(x.parked)),el('td','n',x.last||'-'),el('td','n',x.created),c);tb.append(tr);
+    if(op){var r2=el('tr'),d2=el('td','mg');d2.colSpan=8;r2.append(d2);tb.append(r2);panel(d2,x);}});}
 var OPEN=null,MEM=null,ASK=null;
 function fail(e){$('err').textContent='처리하지 못했어요. ('+(e.message||e)+')';}
 function ask(box,key,text,okLabel,fn){if(ASK!==key)return false;var w=el('div','ask');w.setAttribute('role','alertdialog');w.setAttribute('aria-label',text);w.append(el('p',null,text));var g=el('div','row'),no=el('button','b2 sm','취소'),ok=el('button','red sm',okLabel);no.addEventListener('click',function(){ASK=null;draw();});ok.addEventListener('click',function(){ASK=null;ok.disabled=true;fn();});g.append(no,ok);w.append(g);box.append(w);return true;}
@@ -112,10 +129,12 @@ function panel(box,x){var g=el('div','row');
     var a2=ask(d3,'k'+m.uid,who+' 님을 막을까요? 등록이 지워지고, 그 기기로는 어느 건물에도 다시 가입할 수 없어요.','막기',function(){rpc('admin_remove_member',{p_user:m.uid,p_block:true}).then(load,fail);});
     if(a1||a2){r3.append(d3);tb2.append(r3);}});
   var tw=el('div','tw');tw.append(t);box.append(tw);}
-function load(){$('err').textContent='';ASK=null;return rpc('admin_whoami').then(function(w){$('uid').textContent=w.uid||'';
+function load(){$('err').textContent='';ASK=null;return rpc('admin_whoami').then(function(w){$('uid').textContent=w.uid||'';$('uid2').textContent=w.uid||'';
     if(!w.admin){$('gate').hidden=false;$('dash').hidden=true;$('at').textContent='운영자만 볼 수 있는 페이지예요.';return;}
     return rpc('admin_stats').then(function(d){DATA=d;$('gate').hidden=true;$('dash').hidden=false;draw();if(OPEN)return rpc('admin_building',{p_id:OPEN}).then(function(m){MEM=m;draw();});});})
   .catch(function(e){$('at').textContent='';$('err').textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요. ('+(e.message||e)+')';});}
+var TAB='home';function tab(t){TAB=t;['home','bld','set'].forEach(function(k){var on=k===t;$('p-'+k).hidden=!on;$('t-'+k).setAttribute('aria-selected',String(on));});try{history.replaceState(null,'','#'+t);}catch(e){}}
+['home','bld','set'].forEach(function(k){$('t-'+k).addEventListener('click',function(){tab(k);});});$('gob').addEventListener('click',function(){tab('bld');window.scrollTo(0,0);});tab(/^#(bld|set)$/.test(location.hash)?location.hash.slice(1):'home');
 $('re').addEventListener('click',load);$('hidet').addEventListener('change',function(){if(DATA)draw();});
 $('code').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,6);});
 $('claim').addEventListener('click',function(){var c=$('code').value;$('gerr').textContent='';if(c.length!==6){$('gerr').textContent='여섯 자리 숫자를 넣어 주세요.';return;}
