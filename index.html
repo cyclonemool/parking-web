@@ -1379,7 +1379,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 22:55';
+var BUILD='12-20 22:56';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1398,7 +1398,7 @@ function addrSearch(done){var ov=el('div','pcov'),hd2=el('div','pch'),bd=el('div
 hd2.append(el('b',null,'주소 검색'),x);bd.append(el('p','msg','주소 검색을 불러오는 중이에요…'));ov.append(hd2,bd);document.body.append(ov);
 pcLoad().then(function(){if(!ov.isConnected)return;bd.textContent='';if(location.protocol==='file:')hd2.after(el('p','msg','이 PC 파일에서는 주소를 골라도 들어가지 않을 수 있어요. 그럴 땐 닫고 주소를 직접 입력해 주세요.'));var PC=pcApi();new PC({width:'100%',height:'100%',oncomplete:function(d){ov.remove();var a=d.roadAddress||d.autoRoadAddress||d.jibunAddress||d.address||'';if(a)done(a,d.buildingName||'');}}).embed(bd,{autoClose:false});},
 function(){if(!ov.isConnected)return;bd.textContent='';bd.append(el('p','msg err','주소 검색을 불러오지 못했어요. 인터넷 연결을 확인하거나, 닫고 주소를 직접 입력해 주세요.'));});}
-function field(label,type,val,ph,on){var l=el('label');l.append(label);var i=el('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;if(type==='tel'){var ph1=/전화|연락처/.test(String(label));i.inputMode='numeric';i.setAttribute('pattern','[0-9]*');i.maxLength=ph1?11:4;i.value=String(i.value).replace(/\D/g,'');if(ph&&ph1)i.placeholder=String(ph).replace(/\D/g,'');}i.addEventListener('input',function(){if(type==='tel'){var c=i.value.replace(/\D/g,'');if(c!==i.value)i.value=c;}on(i.value);});l.append(i);return l;}
+function field(label,type,val,ph,on){var l=el('label');l.append(label);var i=el('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;if(type==='tel'){var ph1=/전화|연락처/.test(String(label));i.inputMode='numeric';i.setAttribute('pattern','[0-9]*');var mx1=ph1?11:4;i.value=String(i.value).replace(/\D/g,'').slice(0,mx1);if(ph&&ph1)i.placeholder=String(ph).replace(/\D/g,'');}i.addEventListener('input',function(){if(type==='tel'){var c=i.value.replace(/\D/g,'').slice(0,mx1);if(c!==i.value)i.value=c;}on(i.value);});l.append(i);return l;}
 var KJS='';var kmP=null;
 function kmLoad(){if(!KJS||location.protocol==='file:')return Promise.reject();if(kmP)return kmP;kmP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KJS+'&libraries=services&autoload=false';sc.onload=function(){try{kakao.maps.load(function(){res();});}catch(e){kmP=null;rej();}};sc.onerror=function(){kmP=null;rej();};document.head.appendChild(sc);setTimeout(rej,8000);});return kmP;}
 function geoRough(addr){if(!addr||addr.length<5||location.protocol==='file:')return Promise.resolve(null);var ct=new AbortController(),tm=setTimeout(function(){ct.abort();},6000);return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(addr),{signal:ct.signal}).then(function(r){return r.ok?r.json():[];}).then(function(j){clearTimeout(tm);return j&&j[0]&&isFinite(+j[0].lat)?{lat:+j[0].lat,lng:+j[0].lon,rough:true}:null;}).catch(function(){return null;});}
