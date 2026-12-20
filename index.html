@@ -1372,7 +1372,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 19:06';
+var BUILD='12-20 19:07';
 var APPNO='';
 function verLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2308,12 +2308,12 @@ c.setAttribute('aria-label',who+', '+car+(p.nocar?'':p.parked?', 주차 중':', 
 c.addEventListener('click',function(){pplPop(p);});c.id='pp'+pi;fbox.append(c);});}
 
 var E={on:false,tool:'move',sel:null,drag:null,rect:null,merge:[]};
-var TOOLS=[['move','선택·이동'],['slot','주차칸'],['wall','벽'],['lane','차로'],['in','입구'],['out','출구'],['pillar','기둥'],['merge','합치기'],['del','삭제']];
+var TOOLS=[['move','선택·이동'],['slot','주차칸'],['wall','벽'],['lane','차로'],['in','입구'],['out','출구'],['pillar','기둥'],['merge','합치기']];
 var HINTS={move:'요소를 눌러 고르고, 끌어서 옮겨요.',slot:'빈 곳을 누르면 주차칸이 생겨요.',wall:'끌어서 벽을 그려요.',lane:'끌어서 차로를 그려요.','in':'빈 곳을 누르면 입구가 생겨요.',out:'빈 곳을 누르면 출구가 생겨요.',pillar:'빈 곳을 누르면 기둥이 생겨요.',merge:'합칠 주차칸끼리, 또는 벽·차로끼리 눌러 고르세요.',del:'지울 요소를 누르세요.'};
 function occ(id){if(S.mySlot===id)return{me:true};for(var i=0;i<S.nb.length;i++)if(S.nb[i].slot===id)return{n:S.nb[i]};return null;}
 function freeSlot(id){if(S.mySlot===id)S.mySlot=null;S.nb.forEach(function(n){if(n.slot===id)n.slot=null;});}
 function lot(){
-thead('주차장',hact(E.on?'저장':'배치 편집',function(){var was=E.on;E.on=!E.on;E.adv=E.on;E.sel=null;E.merge=[];E.tool='move';if(E.on){E.snap=E.last=JSON.stringify(curLotRec().d);E.hist=[];}else{save();toast('배치를 저장했어요');}render();}));var LR=curLotRec(),L=LR.d;
+thead('주차장',hact(E.on?'저장':'배치 편집',function(){var was=E.on;E.on=!E.on;E.adv=E.on;E.sel=null;E.merge=[];E.tool='move';if(E.on){E.snap=E.last=JSON.stringify(curLotRec().d);E.hist=[];E.qo=false;}else{save();toast('배치를 저장했어요');}render();}));var LR=curLotRec(),L=LR.d;
 if(S.lots.length>1||E.on){var lc=el('div','tools');lc.setAttribute('role','group');lc.setAttribute('aria-label','주차장 고르기');S.lots.forEach(function(x){var b=btn('chipbtn',x.name,function(){S.lotId=x.id;E.sel=null;E.merge=[];save();render();});b.setAttribute('aria-pressed',String(x.id===LR.id));lc.append(b);});
 if(E.on)lc.append(btn('chipbtn','+ 주차장 추가',function(){addLot();E.sel=null;E.merge=[];save();render();toast('주차장을 추가했어요. 이름과 배치를 바꿔 보세요');}));view.append(lc);}
 var tools=el('div','tools'),abar=el('div','tools abar'),cv=el('canvas','lot'),panel=el('div','grp lotp'),kp=el('div','grp'),lgd=el('div','legend');
@@ -2369,13 +2369,13 @@ abar.textContent='';abar.hidden=!E.on;
 if(E.on){var hs=E.sel,ub=btn('chipbtn','되돌리기',function(){if(!E.hist||!E.hist.length)return;setL(E.hist.pop());E.sel=null;E.merge=[];save();refresh();}),cb=btn('chipbtn','복제',function(){if(!hs)return;var a=arr(hs.k),o=JSON.parse(JSON.stringify(a[hs.i]));if(hs.k==='area')o.rects.forEach(function(r){r.x+=GRID*2;r.y+=GRID*2;});else{var ow=hs.k==='slot'?(o.w||SW):hs.k==='gate'?GD:PW,oh=hs.k==='slot'?(o.h||SH):hs.k==='gate'?GD:PW;o.x=o.x+ow+GRID<=LW-ow?o.x+ow+GRID:Math.max(0,o.x-ow-GRID);o.y=cl(o.y,LH-oh);}if(hs.k==='slot'){o.id=L.n++;var mm=/^(.*?)(\d+)$/.exec(o.label||'');if(mm){var nx=+mm[2];do{nx++;}while(L.slots.some(function(z){return z.label===mm[1]+nx;}));o.label=mm[1]+nx;}}a.push(o);E.sel={k:hs.k,i:a.length-1};save();refresh();}),db=btn('chipbtn','지우기',function(){if(!hs)return;removeAt(hs);E.sel=null;save();refresh();}),xb=btn('chipbtn','취소',function(){function undoAll(){setL(E.snap);E.on=false;E.adv=false;E.sel=null;E.merge=[];save();render();toast('편집 전으로 되돌렸어요');}if(JSON.stringify(L)===E.snap){E.on=false;E.adv=false;E.sel=null;render();}else confirmBox('편집을 취소할까요?','이번에 바꾼 배치가 모두 편집 전으로 돌아가요.','편집 취소',undoAll);});
 ub.disabled=!(E.hist&&E.hist.length);cb.disabled=db.disabled=!hs;abar.append(ub,cb,db,xb);}
 var s=E.sel&&E.sel.k==='slot'?L.slots[E.sel.i]:null;
-function quick(){if(!E.gr){E.gr=2;E.gc=5;}
+function quick(){if(!E.qo){panel.append(btn('btn2','줄·칸 수로 새로 그리기',function(){E.qo=true;refresh();}));return;}if(!E.gr){E.gr=2;E.gc=5;}
 function stp(label,key,min,max){var r=el('div','stp'),d=el('div'),m=btn('','\u2212',function(){E[key]--;refresh();}),pl=btn('','+',function(){E[key]++;refresh();});m.disabled=E[key]<=min;pl.disabled=E[key]>=max;m.setAttribute('aria-label',label+' 줄이기');pl.setAttribute('aria-label',label+' 늘리기');d.append(m,el('b',null,String(E[key])),pl);r.append(el('span',null,label),d);return r;}
 panel.append(el('div','gt','빠르게 만들기'),stp('줄 수','gr',1,6),stp('한 줄에 몇 칸','gc',1,10),btn('btn',E.gr+'줄 × '+E.gc+'칸으로 그리기',function(){confirmBox('배치를 새로 그릴까요?',E.gr+'줄 × '+E.gc+'칸, 모두 '+E.gr*E.gc+'칸\n지금 배치와 이 주차장의 주차 등록은 지워져요.','새로 그리기',function(){genLot(L,E.gr,E.gc);E.sel=null;save();refresh();toast('주차장을 새로 그렸어요');});}),
 el('p','msg','줄 사이에는 차가 다니는 길이 자동으로 들어가요. 그린 뒤에 칸을 끌어서 옮기거나, 눌러서 이름을 바꿀 수 있어요.'));}
-if(E.on&&E.adv){panel.append(el('p','msg',HINTS[E.tool]));
+if(E.on&&E.adv){if(!s)panel.append(el('p','msg',HINTS[E.tool]));
 if(E.tool==='merge'&&E.merge.length>=2)panel.append(btn('btn','선택한 '+E.merge.length+'개 합치기',doMerge));
-if(s){panel.append(field('주차칸 이름','text',s.label,'A1',function(v){s.label=v;save();draw();}),el('div','lab','주차칸 종류'),optGrid([['general','일반'],['disabled','장애인'],['ev','전기차']],s.type,function(v){s.type=v;save();refresh();}));}
+if(s){panel.append(field('주차칸 이름','text',s.label,'A1',function(v){s.label=v;save();draw();}),optGrid([['general','일반'],['disabled','장애인'],['ev','전기차']],s.type,function(v){s.type=v;save();refresh();},'grid3'));}
 if(E.tool==='move')quick();
 return;}
 if(E.on){
@@ -2418,7 +2418,7 @@ else{var w=d.h.k==='slot'?(o.w||SW):d.h.k==='gate'?GD:PW,hh=d.h.k==='slot'?(o.h|
 draw();});
 function up(){if(!E.on)return;
 if(E.rect){var x=Math.min(E.rect.x1,E.rect.x2),y=Math.min(E.rect.y1,E.rect.y2),w=Math.abs(E.rect.x2-E.rect.x1),h=Math.abs(E.rect.y2-E.rect.y1);if(w>=8&&h>=8){L.areas.push({rects:[{x:x,y:y,w:w,h:h}],type:E.rect.type});E.sel={k:'area',i:L.areas.length-1};save();}E.rect=null;refresh();return;}
-if(E.drag){E.drag=null;save();}}
+if(E.drag){E.drag=null;save();refresh();}}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 view.append(kp,tools,cv,abar,lgd,panel);
 if(E.on){var mg=grp('이 주차장');mg.append(field('주차장 이름','text',LR.name,'예: 지하 1층, 건물 뒤편',function(v){LR.name=v.trim()||'주차장';save();}));
