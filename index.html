@@ -1381,7 +1381,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 23:40';
+var BUILD='12-20 23:42';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1545,7 +1545,7 @@ r.append(el('span','ctm'+(/^\d/.test(tm)?'':' tx'),tm),cv);var fr=String(pl).rep
 r.setAttribute('aria-label',(k==='me'?'내 차 ':'')+pl+', '+(/^\d/.test(tm)?tm+' 출차':tm==='모름'?'출차 시간 모름':tm==='비공개'?'출차 시간 비공개':'오늘 안 나감')+(k!=='me'?', '+tag:''));return r;}
 function tmEl(t,k){var w=el('span','tmc t-'+k);w.append(el('b',null,t||'모름'),el('i'));return w;}
 {var g2=el('div','tml inl'),tdN=new Date().getDay(),dv=DAYV===null?tdN:DAYV,other=dv!==tdN;
-if(other){var md=daysOf()[dv];my=md.use?md.out:'24:00';cars=cars.map(function(c){var o='';if(c.days&&c.days[dv]){o=c.days[dv].use?String(c.days[dv].out||'').slice(0,5):'24:00';}return Object.assign({},c,{out:o,st:stat(my,o)});});}
+if(other){var md=daysOf()[dv];my=md.use?md.out:'24:00';cars=cars.map(function(c){var o=String(c.key).charAt(0)==='t'?c.out:'';if(c.days&&c.days[dv]){o=c.days[dv].use?String(c.days[dv].out||'').slice(0,5):'24:00';}return Object.assign({},c,{out:o,st:stat(my,o)});});}
 var dbar=el('div','wkr dsel');dbar.setAttribute('role','group');dbar.setAttribute('aria-label','요일 고르기');[1,2,3,4,5,6,0].forEach(function(k){var b=btn('wkc'+(k===tdN?' tdy':''),'',function(){DAYV=(k===tdN?null:k);render();});b.append(el('b',null,DN[k]),el('span',null,k===tdN?'오늘':''));b.setAttribute('aria-pressed',String(k===dv));b.setAttribute('aria-label',DN[k]+'요일'+(k===tdN?' (오늘)':'')+' 나가는 순서 보기');dbar.append(b);});
 var inP0={};cars.forEach(function(c){inP0[String(c.pl).replace(/\s/g,'').slice(-4)]=1;});var awayN=(S.sb&&S.sb.mem||[]).filter(function(x){return!x.me&&!x.nocar&&x.plate&&!x.parked&&!inP0[x.plate.replace(/\s/g,'').slice(-4)];}).length;
 var gh2=el('div','gt2 gtip'),tb=btn('tipb','i',function(){TIP=!TIP;render();}),tp=el('p','msg tipbox','왼쪽부터 빨리 나가는 순서예요. 초록색 차 뒤에 대면 아침에 차를 안 빼도 돼요. 차를 누르면 그 차의 시간과 연락처가 보여요. 흐린 차는 등록은 됐지만 지금 출차 중인 차예요.'+(other?' 지금은 주차된 차들이 '+DN[dv]+'요일에 평소 나가는 시간이에요. 요일별 시간을 공유하지 않은 차는 "비공개"나 "모름"으로 나와요.':'')+(sbNote()?' '+sbNote():''));tb.setAttribute('aria-label','나가는 순서 설명 보기');tb.setAttribute('aria-expanded',String(!!TIP));gh2.append(el('span',null,'나가는 순서 · '+(other?DN[dv]+'요일 기준':'오늘')+' · 주차 중 '+cars.length+'대'+(awayN?' · 출차 중 '+awayN+'대':'')),tb);g2.append(dbar,gh2);if(TIP){var lg=el('div','clg');[['warn','나보다 먼저'],['ok','나보다 늦게'],['none','시간 모름'],['priv','비공개(공유 안 함)']].forEach(function(x){var e=el('span','k-'+x[0]);e.append(el('i'),x[1]);lg.append(e);});lg.style.padding='8px 0 0';tp.append(lg);g2.append(tp);}
