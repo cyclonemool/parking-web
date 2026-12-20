@@ -493,7 +493,7 @@ div.ct{cursor:default}
 .ct .ctm{font-size:13px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}.ct .ctm.tx{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:-.05em}
 .ct .cv{width:100%;max-width:50px}.ct .cv svg{display:block;width:100%;height:auto}
 .ct .cpl{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);border:1.3px solid #17191C;border-radius:4px;padding:0 3px;line-height:17px;background:#fff}
-.ct .cme{font-size:10.5px;font-weight:700;color:#0A5FA3}.ct .csrc{font-size:10.5px;font-weight:700;line-height:14px;height:14px;color:var(--mut);white-space:nowrap}.ct .csrc.s-memo{color:#C96A12}.ct .csrc.s-shr{color:#17804F}.ct .csrc.s-mine{color:#0A76C6}
+.ct .cme{font-size:10.5px;font-weight:700;color:#0A5FA3}.cgrid .ct .ctm{order:5;margin-top:1px}.cgrid .ct .cme{order:6}.ct .csrc{font-size:10.5px;font-weight:700;line-height:14px;height:14px;color:var(--mut);white-space:nowrap}.ct .csrc.s-memo{color:#C96A12}.ct .csrc.s-shr{color:#17804F}.ct .csrc.s-mine{color:#0A76C6}
 .ct.k-me{background:var(--tint)}.ct[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0A76C6}
 .cpick{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--page);border-radius:12px;padding:10px 12px;margin:4px 0 8px}
 .cpick .t{font-size:15px;font-weight:700}.cpick .s{font-size:13px;color:var(--sub)}
@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 21:22';
+var BUILD='12-20 21:23';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
