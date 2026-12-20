@@ -497,7 +497,7 @@ div.ct{cursor:default}
 .ct .cme{font-size:10.5px;font-weight:700;color:#0A5FA3}.ct .cv{position:relative}.ct .cv .cin{position:absolute;left:0;right:0;top:34%;height:auto;line-height:1;font-size:9px;font-weight:800;letter-spacing:-.04em;text-align:center}.ct .csrc{font-size:10.5px;font-weight:700;line-height:14px;height:14px;color:var(--mut);white-space:nowrap}.ct .csrc.s-memo{color:#6B7684}.ct .csrc.s-shr{color:#17804F}.ct .csrc.s-mine{color:#0A76C6}
 .ct.k-me{background:var(--tint)}.ct[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0A76C6}
 .cpick{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--page);border-radius:12px;padding:10px 12px;margin:4px 0 8px}
-.hero .big{white-space:pre-line}.hero.hsm{padding:14px 14px 12px}.hero.hsm .eyebrow{font-size:12.5px}.hero.hsm .big{font-size:19px;line-height:1.3;margin:2px 0 8px}.hero.hsm .msg{font-size:13px;line-height:1.45;margin:8px 0 0}.hero .hpl{display:flex;flex-wrap:wrap;gap:6px}.hero .hp{background:#fff;color:#17191C;border-radius:9px;padding:5px 9px;min-width:68px;box-sizing:border-box;line-height:1.2}.hero .hp b{display:block;font-size:16px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums}.hero .hp small{font-size:11px;font-weight:700;color:#C4353A}.hero .hp.more{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2);color:#fff;font-size:13px;font-weight:700;min-width:0}.hero .hnote{opacity:.9;border-top:1px solid rgba(255,255,255,.3);padding-top:8px}.cpick .ptel{margin-top:2px;font-variant-numeric:tabular-nums}.cpick .t{font-size:15px;font-weight:700}.cpick .s{font-size:13px;color:var(--sub)}
+.hero .big{white-space:pre-line}.hero.hsm{padding:14px 14px 12px}.hero.hsm .eyebrow{font-size:14px;font-weight:600;opacity:1;color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}.hero .hwhen b{font-size:18px;font-weight:800;color:#FFE45C;font-variant-numeric:tabular-nums;white-space:nowrap}.hero.hsm .big{font-size:19px;line-height:1.3;margin:2px 0 8px}.hero.hsm .msg{font-size:13px;line-height:1.45;margin:8px 0 0}.hero .hpl{display:flex;flex-wrap:wrap;gap:6px}.hero .hp{background:#fff;color:#17191C;border-radius:9px;padding:5px 9px;min-width:68px;box-sizing:border-box;line-height:1.2}.hero .hp b{display:block;font-size:16px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums}.hero .hp small{font-size:11px;font-weight:700;color:#C4353A}.hero .hp.more{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2);color:#fff;font-size:13px;font-weight:700;min-width:0}.hero .hnote{opacity:.9;border-top:1px solid rgba(255,255,255,.3);padding-top:8px}.cpick .ptel{margin-top:2px;font-variant-numeric:tabular-nums}.cpick .t{font-size:15px;font-weight:700}.cpick .s{font-size:13px;color:var(--sub)}
 .clg{display:flex;gap:14px;font-size:12px;color:var(--sub);padding:2px 0 8px}.clg span{display:flex;align-items:center;gap:5px}.clg i{width:8px;height:8px;border-radius:50%;background:#9AA4AF}.clg .k-warn i{background:#F08C2E}.clg .k-ok i{background:#1FA971}
 .tml.inl{border-top:1px solid var(--line);padding-top:14px;margin-top:2px}.tml.inl .gt2{font-size:14px;font-weight:700;margin-bottom:6px}.tml.inl .msg{padding:0 0 12px}
 .chip.dev{background:#FFF1D6;color:#8A5A00;border-radius:999px;padding:4px 10px;font-weight:700}
@@ -1375,7 +1375,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 22:05';
+var BUILD='12-20 22:08';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1503,8 +1503,7 @@ var tsub=avt||(!best&&cars.length?'막지 않게 빈자리에 대 주세요':'')
 function avoEl(){var a=el('div','havo');a.append(el('b',null,'피할 곳'),el('span',null,avt+'. 나보다 먼저 나가는 차예요.'));return a;}
 var ttl1=ttl.replace(/\n/g,' ');if(TIPTXT!==ttl1||TIPSUB!==tsub){TIPTXT=ttl1;TIPSUB=tsub;bgSync();}
 (function(){var h=el('div','hero hsm'),hold=!S.parked&&S.autoArm===false,p4=function(c){return String(c.pl).replace(/\s/g,'').slice(-4);};
-var when=my!=='24:00'?'나는 '+my+'에 나가요':nx?'나는 '+DN[nx.d]+'요일 '+nx.out+'에 나가요':'나는 당분간 안 나가요';
-h.append(el('div','eyebrow',(S.parked?'':'출차 중 · ')+when));
+var eb=el('div','eyebrow hwhen'),wt='';if(my!=='24:00'){var nw=new Date(),hm=('0'+nw.getHours()).slice(-2)+':'+('0'+nw.getMinutes()).slice(-2),wd=nw.getDay(),wo=my;if(hm>my){var dzz=daysOf();for(var qq=1;qq<=7;qq++){var d2=(wd+qq)%7;if(dzz[d2]&&dzz[d2].use){wd=d2;wo=String(dzz[d2].out||my).slice(0,5);break;}}}wt=DN[wd]+'요일 '+wo;}else if(nx)wt=DN[nx.d]+'요일 '+nx.out;if(!S.parked)eb.append('출차 중 · ');if(wt)eb.append('나는 ',el('b',null,wt),'에 나가요');else eb.append('나는 당분간 안 나가요');h.append(eb);
 var unk=cars.filter(function(c){return avo.indexOf(c)<0&&c.st[1]==='none';});
 if(!cars.length){h.append(el('div','big','아무 데나 대 주세요'),el('p','msg','지금 주차된 차가 없어요.'));}
 else if(avo.length){h.append(el('div','big',avo.length>1?'이 차들 뒤만 피해 주세요':'이 차 뒤만 피해 주세요'));var pw=el('div','hpl');
