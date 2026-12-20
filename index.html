@@ -1374,7 +1374,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 21:45';
+var BUILD='12-20 21:47';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1812,6 +1812,7 @@ function defLot(){var L={slots:[],areas:[],gates:[],pillars:[],n:1,pn:1};genLot(
 function seedGuide(){if(!S.guideSeed){S.guideSeed=1;S.notices.push({id:7,title:'우리 건물 생활 안내 (예시)',body:'쓰레기: 일반 쓰레기는 종량제 봉투에 담아 1층 수거함에 버려요.\n공동현관: 비밀번호는 관리인에게 물어봐 주세요.\n주차: 방문 차량은 앱에서 미리 등록해 주세요.\n비상 연락: 내 정보의 건물 관리인 번호로 전화해 주세요.',at:Date.now()-86400000*3,to:'all',push:false,read:true,pin:true});}}
 function migrate(){if(!S.role)S.role='resident';if(S.mySlot===undefined)S.mySlot=null;if(S.behind===undefined)S.behind=null;
 if(!S.lots){if(!S.lot){S.lot=defLot();var m={'5821':2,'3047':4,'9102':5};S.nb.forEach(function(n){if(n.slot===undefined)n.slot=m[n.p4]||null;});}S.lots=[{id:1,name:'주차장',d:S.lot}];S.lotId=1;delete S.lot;}
+if(!S.lotMig1){S.lotMig1=1;S.lots.forEach(function(x){var d=x.d,ok=d&&d.slots&&d.slots.length===18,want={};if(ok){'ABC'.split('').forEach(function(r){for(var i=1;i<=6;i++)want[r+i]=1;});d.slots.forEach(function(z){if(!want[z.label])ok=false;});}if(ok)genLot(d,1,5);});}
 if(!S.reqs)S.reqs=[{id:1,cat:'repair',title:'3층 복도 전등이 나갔어요 (예시)',body:'3층 복도 가운데 전등이 며칠째 꺼져 있어요.',at:Date.now()-2*86400000,status:'doing',by:'n5821',reply:'이번 주 안에 교체할게요.'}];if(!S.visits)S.visits=[];if(S.auto===undefined)S.auto=true;if(!S.mgrs){S.mgrs=[];if(S.office&&(S.office.tel||S.office.name))S.mgrs.push({name:S.office.name||'',tel:S.office.tel||'',role:''});}if(!S.places)S.places=[{name:'○○빌라 (예시)',n:3},{name:'△△아파트 (예시)',n:12},{name:'□□오피스텔 (예시)',n:5}];if(!S.vendors)S.vendors=[{id:1,cat:'elec',name:'○○전기 (예시)',tel:'02-000-0001',memo:'전등·콘센트 수리',by:'mgr'},{id:2,cat:'pipe',name:'△△설비 (예시)',tel:'02-000-0002',memo:'누수·막힘, 야간 출장',by:'mgr'},{id:3,cat:'lock',name:'□□열쇠 (예시)',tel:'010-0000-0003',memo:'도어락 교체',by:'n3047'}];S.vendors.forEach(function(v){if(!v.scope)v.scope=v.by==='mgr'?'bldg':'town';});if(!S.helps)S.helps=[{id:1,cat:'help',title:'천장 전구 교체 도와주실 분 (예시)',body:'거실 천장 전구가 나갔는데 키가 닿지 않아요. 사다리가 있으신 분이나 도와주실 분 계실까요? 전구는 사 두었어요.',at:Date.now()-3600000*5,by:'n5821',done:false,helper:null,replies:[]},{id:2,cat:'lend',title:'전동 드릴 빌려주실 분 계신가요? (예시)',body:'선반 하나만 달면 돼서 30분 정도 쓰고 바로 돌려드릴게요.',at:Date.now()-86400000,by:'n3047',done:false,helper:'n9102',replies:[{by:'n9102',text:'저희 집에 있어요. 저녁에 문 앞에 둘게요.',at:Date.now()-80000000}]}];if(!S.office)S.office={tel:''};
 if(!S.events){var dz=function(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d);},d25=new Date();if(d25.getDate()>25)d25.setMonth(d25.getMonth()+1);d25.setDate(25);
 S.events=[{id:1,title:'엘리베이터 정기 점검 (예시)',date:dz(2),time:'10:00',memo:'12시까지 계단을 이용해 주세요.'},{id:2,title:'재활용 분리수거 (예시)',date:dz(4),time:'',memo:'1층 주차장 옆'},{id:3,title:'건물 소독 (예시)',date:dz(9),time:'14:00',memo:''}];}
