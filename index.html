@@ -1382,7 +1382,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:30';
+var BUILD='12-22 00:42';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1452,7 +1452,7 @@ function likeN(o){return(o.likes||[]).length;}
 function likeBtn(o,sm){if(!o.likes)o.likes=[];var on=o.likes.indexOf('me')>=0,n=o.likes.length,b=btn('like'+(sm?' sm':''),'',function(){var i=o.likes.indexOf('me');if(i>=0)o.likes.splice(i,1);else o.likes.push('me');save();render();});
 b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','좋아요 '+n+'개'+(on?', 내가 눌렀어요':''));
 var em=el('span','em','\uD83D\uDC4D');em.setAttribute('aria-hidden','true');b.append(em);if(n)b.append(el('span',null,String(n)));return b;}
-var LOGO='<rect x="1" y="1" width="102" height="102" rx="27" fill="#fff" stroke="#DCE3EA" stroke-width="2"/><path d="M23 53 52 28l29 25" fill="none" stroke="#0A76C6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="35" y="58" width="14" height="19" rx="4.500" fill="#0A76C6"/><rect x="55" y="58" width="14" height="19" rx="4.500" fill="#5CC6F7"/>';
+var LOGO='<rect x="1" y="1" width="102" height="102" rx="27" fill="#fff" stroke="#DCE3EA" stroke-width="2"/><g transform="translate(2.80 6.00) scale(0.8)"><g transform="translate(18 52) scale(1.2)"><path d="M6 30c-3 0-5-2-5-5v-3c0-4 3-7 7-7h3l5-8c2-3 5-5 9-5h11c4 0 7 2 9 5l5 8h3c4 0 7 3 7 7v3c0 3-2 5-5 5z" fill="#0A76C6"/><path d="M19 15l3-5c1-2 3-3 5-3h4v8zM35 7h4c2 0 4 1 5 3l3 5H35z" fill="#DFF3FF"/><circle cx="17" cy="31" r="7" fill="#fff"/><circle cx="17" cy="31" r="4" fill="#0B4F86"/><circle cx="45" cy="31" r="7" fill="#fff"/><circle cx="45" cy="31" r="4" fill="#0B4F86"/><circle cx="56" cy="21" r="2" fill="#FFE45C"/></g><circle cx="86" cy="36" r="19" fill="#5CC6F7"/><circle cx="86" cy="36" r="13.7" fill="#fff"/><path d="M86 28.0V36l6.1 3.8" fill="none" stroke="#0A76C6" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g>';
 function logoEl(px){var w=el('span','lgm');w.innerHTML='<svg width="'+px+'" height="'+px+'" viewBox="0 0 104 104" aria-hidden="true">'+LOGO.replace(/hjg/g,'hjg'+px)+'</svg>';return w;}
 function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=buildLabel();if(NEWB){var ua=el('a','updb','새 버전 받기');ua.href=APKURL;ua.target='_blank';ua.rel='noopener';ua.setAttribute('aria-label','새 버전 빌드 '+NEWB+' 받기');b.append(ua);}else if(vl)b.append(el('span','bno',vl));return b;}
 var HST=[],BACKING=false,TOPS=['home','people','lot','notice','me'];
