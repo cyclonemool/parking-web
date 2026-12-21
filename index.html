@@ -1382,13 +1382,14 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:24';
+var BUILD='12-22 00:30';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
 var NEWB=0,APKURL='https://github.com/cyclonemool/parking-app/releases/latest/download/app-debug.apk',VERURL='https://cyclonemool.github.io/parking-web/version.json';
 /* 폰 앱: 새 빌드가 있는지 확인. 플레이 스토어에 올리면 이 부분을 구글 인앱 업데이트로 바꿔요. */
-function appUpdate(){var cur=parseInt(APPNO,10);if(!cur)return;fetch(VERURL+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var n=j&&parseInt(j.build,10);if(n&&n>cur&&n!==NEWB){NEWB=n;if(scr==='home')render();}}).catch(function(){});}
+function appUpdate(){var cur=parseInt(APPNO,10);if(!cur)return;fetch(VERURL+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var n=j&&parseInt(j.build,10);if(n&&n>cur){var first=n!==NEWB;NEWB=n;if(first&&scr==='home')render();updAsk();}}).catch(function(){});}
+var UPDSEEN=0;function updAsk(){if(!NEWB||UPDSEEN===NEWB||!S.me||document.querySelector('.modal'))return;UPDSEEN=NEWB;var m=el('div','modal cfm'),bx=el('div','mbox'),g=el('div','grid2'),no=btn('btn2','나중에',function(){m.remove();}),ya=el('a','btn linkbtn','업데이트');bx.setAttribute('role','alertdialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-label','새 버전이 있어요');ya.href=APKURL;ya.target='_blank';ya.rel='noopener';ya.style.cssText='min-height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none';ya.addEventListener('click',function(){setTimeout(function(){m.remove();},300);});g.append(no,ya);bx.append(el('div','big','새 버전이 있어요'),el('p',null,'지금 빌드 '+APPNO+' → 새 빌드 '+NEWB+'. 받아서 덮어 설치하면 바뀌어요. 적어 둔 내용은 그대로 남아요.'),g);m.append(bx);m.addEventListener('click',function(e){if(e.target===m)m.remove();});document.body.append(m);ya.focus();}
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
 function draftClear(){try{localStorage.removeItem(DK);}catch(e){}}
