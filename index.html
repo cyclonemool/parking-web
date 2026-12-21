@@ -84,7 +84,7 @@ canvas.lot{display:block;width:100%;aspect-ratio:352/400;border:1px solid var(--
 .hcard{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{font-size:20px;font-weight:800;letter-spacing:-.4px}
-.bno{font-size:11px;font-weight:500;color:var(--mut);margin-left:8px;letter-spacing:0;white-space:nowrap}
+.updb{display:inline-flex;align-items:center;min-height:36px;margin-left:8px;padding:0 12px;border-radius:999px;background:#0A76C6;color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;letter-spacing:0}.bno{font-size:11px;font-weight:500;color:var(--mut);margin-left:8px;letter-spacing:0;white-space:nowrap}
 .chip{font-size:13px;font-weight:700;color:var(--acc2);background:var(--tint);padding:6px 12px;border-radius:999px;white-space:nowrap}
 .mapcard{padding:0;overflow:hidden;gap:0;border-radius:12px}
 .mapbox{height:180px;background:var(--nb)}
@@ -1381,10 +1381,13 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-20 23:57';
+var BUILD='12-21 23:45';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
+var NEWB=0,APKURL='https://github.com/cyclonemool/parking-app/releases/latest/download/app-debug.apk',VERURL='https://cyclonemool.github.io/parking-web/version.json';
+/* 폰 앱: 새 빌드가 있는지 확인. 플레이 스토어에 올리면 이 부분을 구글 인앱 업데이트로 바꿔요. */
+function appUpdate(){var cur=parseInt(APPNO,10);if(!cur)return;fetch(VERURL+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var n=j&&parseInt(j.build,10);if(n&&n>cur&&n!==NEWB){NEWB=n;if(scr==='home')render();}}).catch(function(){});}
 function selfUpdate(){if(BUILD==='dev'||window.Capacitor||location.protocol.indexOf('http')!==0)return;fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD||m[1]==='dev')return;var k='upd-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}draftSave();location.replace(location.pathname+'?'+(PF?'p='+PF+'&':'')+'v='+encodeURIComponent(m[1]));}).catch(function(){});}
 var DK=KEY+'-draft';function draftSave(){if(scr==='reg'&&D&&!editing&&!S.me){try{localStorage.setItem(DK,JSON.stringify({D:D,step:step}));}catch(e){}}}
 function draftClear(){try{localStorage.removeItem(DK);}catch(e){}}
@@ -1449,7 +1452,7 @@ b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','좋아요
 var em=el('span','em','\uD83D\uDC4D');em.setAttribute('aria-hidden','true');b.append(em);if(n)b.append(el('span',null,String(n)));return b;}
 var LOGO='<rect x="1" y="1" width="102" height="102" rx="27" fill="#fff" stroke="#DCE3EA" stroke-width="2"/><path d="M23 53 52 28l29 25" fill="none" stroke="#0A76C6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="35" y="58" width="14" height="19" rx="4.500" fill="#0A76C6"/><rect x="55" y="58" width="14" height="19" rx="4.500" fill="#5CC6F7"/>';
 function logoEl(px){var w=el('span','lgm');w.innerHTML='<svg width="'+px+'" height="'+px+'" viewBox="0 0 104 104" aria-hidden="true">'+LOGO.replace(/hjg/g,'hjg'+px)+'</svg>';return w;}
-function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=buildLabel();if(vl)b.append(el('span','bno',vl));return b;}
+function brandEl(){var b=el('div','brand');b.append(logoEl(30),el('span',null,'오늘의 주차'));if(LITE){var lt=el('span','pill sm','가벼운 판');lt.style.marginLeft='8px';b.append(lt);}var vl=buildLabel();if(NEWB){var ua=el('a','updb','새 버전 받기');ua.href=APKURL;ua.target='_blank';ua.rel='noopener';ua.setAttribute('aria-label','새 버전 빌드 '+NEWB+' 받기');b.append(ua);}else if(vl)b.append(el('span','bno',vl));return b;}
 var HST=[],BACKING=false,TOPS=['home','people','lot','notice','me'];
 var SCY={},TABNAV=false;
 function go(s){var prev=scr,ret=BACKING;if(prev!==s)SCY[prev]=window.scrollY||0;if(!BACKING){if(TOPS.indexOf(s)>=0){HST=[];if(TOPS.indexOf(prev)<0&&!TABNAV)ret=true;}else{var hi=HST.indexOf(s);if(hi>=0){HST.length=hi;ret=true;}else if(scr!==s&&scr!=='splash'&&scr!=='reg'&&scr!=='_lock')HST.push(scr);}}scr=s;flash='';render();if(prev!==s){var y=ret?(SCY[s]||0):0;window.scrollTo(0,y);if(y)setTimeout(function(){if(scr===s)window.scrollTo(0,y);},30);}}
@@ -2570,7 +2573,7 @@ document.addEventListener('input',draftSave,true);document.addEventListener('cha
 if(!S.me){try{var dr0=JSON.parse(localStorage.getItem(DK)||'null');if(dr0&&dr0.D&&typeof dr0.D.addr==='string'){D=dr0.D;step=dr0.step||0;scr='reg';}}catch(e){}}
 render();
 sbSchedule(800,true);
-selfUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)selfUpdate();});
+selfUpdate();appUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden){selfUpdate();appUpdate();}});
 })();
 </script>
 </body>
