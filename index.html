@@ -1381,7 +1381,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:10';
+var BUILD='12-22 00:22';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2521,7 +2521,7 @@ if(LITE)while(dg.children.length>dg0)dg.lastChild.remove();
 if(dv.on){dg.append(field('테스트 코드','text',dv.code,'',function(v){v=String(v||'').replace(/[^0-9a-zA-Z가-힣]/g,'').slice(0,20);if(v.length>=2){S.dev={on:true,code:v};save();}}));dg.append(el('p','msg gnote','다른 폰에서도 이 스위치를 켜고 같은 코드를 넣으면 두 폰이 서로 보여요. 끄면 원래 건물로 돌아가요.'));}
 else dg.append(el('p','msg gnote','입차·출차를 마음껏 눌러 보고 싶을 때 켜세요. 실제 건물 이웃에게는 아무것도 안 보여요.'));
 if(!window.Capacitor){var np=String((parseInt(PF,10)||1)+1);dg.append(el('p','msg','지금 이 창은 '+(PF||'1')+'번 사람이에요. 새 창을 열면 다른 사람으로 처음부터 가입할 수 있어요.'),btn('btn2','다른 사람으로 새 창 열기',function(){window.open(location.pathname+'?p='+np,'_blank','width=430,height=880');}));}view.append(dg);
-var rg=grp('역할 · 테스트용 전환'),ro=optGrid([['resident','입주민'],['manager','건물 관리인']],S.role,function(v){S.role=v;E.on=false;save();render();});ro.className='grid2 seg2';ro.style.marginBottom='14px';rg.append(ro);view.append(rg);
+var rg=grp('역할 · 테스트용 전환'),ro=optGrid([['resident','입주민'],['manager','건물 관리인']],S.role,function(v){S.role=v;E.on=false;save();toast(v==='manager'?'관리인 화면으로 바꿨어요':'입주민 화면으로 바꿨어요');go('home');});ro.className='grid2 seg2';ro.style.marginBottom='14px';rg.append(ro,el('p','msg','이 폰의 화면만 바뀌는 시험용이에요. 서버에 등록된 역할은 그대로예요.'));view.append(rg);
 rg.append(el('p','msg','주소를 처음 등록한 사람은 건물 관리인, 이미 등록된 주소를 고른 사람은 입주민으로 시작해요. 이 전환은 테스트용이에요.'));
 var rs=btn('link','테스트 데이터 초기화',function(){if(!armed){armed=true;rs.textContent='한 번 더 누르면 초기화돼요';return;}armed=false;S=seed();migrate();seedGuide();draftClear();D=null;step=0;editing=false;E.on=false;save();go('reg');});
 view.append(rs);
