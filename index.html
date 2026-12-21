@@ -567,6 +567,7 @@ html.intoss #app{padding-top:0}
 html.intoss #tabs{border-top:1px solid #F2F4F6}
 html.intoss{touch-action:manipulation}
 html.intoss .extsrv{display:none}
+.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sg4 .stat{min-height:60px;padding:8px 6px;border-radius:12px;align-items:center;text-align:center;gap:1px}.sg4 .stat b{font-size:18px;letter-spacing:-.02em}.sg4 .stat span{font-size:11.5px;white-space:nowrap}
 </style>
 <style>/* required styles */
 
@@ -1381,7 +1382,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:22';
+var BUILD='12-22 00:24';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2085,7 +2086,7 @@ if(S.newMgr){var wg=grp();wg.style.paddingTop='14px';wg.append(crow('건물 관�
 var pn1=pendNote();if(pn1)view.append(pn1);var pc0=pendCard();if(pc0)view.append(pc0);
 if(S.me.nocar)alertBanners();else parkSection();
 view.append(el('h2','ptitle','오늘 현황'));
-var g=el('div','grid2');g.append(statTile(nw.length,'새로 접수된 민원',function(){go('req');}),statTile(dg.length,'처리 중인 민원',function(){go('req');}),statTile(vt.length,'오늘 방문 차량',function(){VS=null;go('visit');}),statTile(used+'/'+allSlots().length,'주차 중인 칸',function(){E.sel=null;go('lot');}));view.append(g);
+var g=el('div','sg4');g.append(statTile(nw.length,'새 민원',function(){go('req');}),statTile(dg.length,'처리 중',function(){go('req');}),statTile(vt.length,'방문 차량',function(){VS=null;go('visit');}),statTile(used+'/'+allSlots().length,'주차 칸',function(){E.sel=null;go('lot');}));view.append(g);
 var todo=nw.concat(dg).slice(0,3),tg=gtc('처리할 일',nw.length+dg.length);
 if(!todo.length)tg.append(el('p','msg','지금 처리할 민원이 없어요.'));
 todo.forEach(function(r){tg.append(crow(r.title,catName(r.cat)+' · '+who(r.by)+' · '+fmtDate(r.at),function(){go('req');},{pill:RST[r.status],chev:false}));});view.append(tg);
