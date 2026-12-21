@@ -1381,7 +1381,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:03';
+var BUILD='12-22 00:10';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1793,7 +1793,7 @@ if(S.temps.length&&!ed&&TMPV==='list'){var lg=grp('메모한 차 '+S.temps.lengt
 S.temps.forEach(function(x,k){var r=el('div','frow'+(ed===x?' me':''));r.style.cursor='default';var w=el('b','fc',x.plate||x.p4),t=el('span','ft','출차 '+(x.out||'모름')+(x.home?' · '+x.home:'')+(x.tel?' · '+telShow(x.tel):''));
 var eb=btn('link','수정',function(){TMPE=k;TMPH=false;render();window.scrollTo(0,0);});eb.setAttribute('aria-label',(x.plate||x.p4)+' 메모 수정');eb.style.cssText='flex:none;min-height:44px;padding:0 6px';
 var on=x.here!==false,sb=el('button','sw');sb.type='button';sb.setAttribute('role','switch');sb.setAttribute('aria-checked',String(on));sb.setAttribute('aria-label',(x.plate||x.p4)+' 지금 주차 중');sb.append(el('i'));sb.style.flex='none';sb.addEventListener('click',function(){x.here=!on;save();render();});
-r.append(w,t,eb,sb);lb.append(r);});lg.append(el('p','msg','스위치를 켠 차만 홈의 나가는 순서에 나와요. 꺼 두면 연락처만 저장해 둔 거예요.'));view.append(lg);}
+var lf=el('div');lf.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:2px';t.textContent=(on?'주차 중 · 출차 '+(x.out||'모름'):'연락처만')+(x.home?' · '+x.home:'')+(x.tel?' · '+telShow(x.tel):'');t.style.cssText='font-size:13px;font-weight:500;color:var(--sub);white-space:normal;overflow-wrap:anywhere';lf.append(w,t);r.style.gap='8px';r.style.alignItems='center';r.append(lf,eb,sb);lb.append(r);});lg.append(el('p','msg','스위치를 켠 차만 홈의 나가는 순서에 나와요. 꺼 두면 연락처만 저장해 둔 거예요.'));view.append(lg);}
 if(!ed&&TMPV==='list')return;
 if(!ed&&TMPB!==null){var bc=el('div','card regf'),bh=el('h3','flh','여러 대 한꺼번에 넣기'),bl=el('label'),bt=el('textarea'),br=bulkParse(TMPB),bp=el('p','msg');bh.style.margin='0 0 4px';bl.append('한 줄에 한 집씩 붙여 넣어 주세요');bt.rows=8;bt.value=TMPB;bt.placeholder='예: 302호 14버 2567 010-0000-0000';bl.append(bt);
 function bsum(){br=bulkParse(bt.value);bp.textContent=br.list.length?'새로 넣을 차 '+br.list.length+'대'+(br.skip?' · 이미 있는 차 '+br.skip+'대는 빼요':''):(bt.value.trim()?'차량 번호를 찾지 못했어요. 예: 14버 2567':'호수, 차량 번호, 전화번호를 알아서 찾아요.');}bt.addEventListener('input',function(){TMPB=bt.value;bsum();});bsum();
