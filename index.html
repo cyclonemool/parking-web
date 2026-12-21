@@ -1381,7 +1381,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:00';
+var BUILD='12-22 00:03';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1503,7 +1503,7 @@ g1.append(r);if(act){act.classList.add('myfull');g1.append(act);}
 if(flash)g1.append(el('p','msg'+(flash.indexOf('수 없')>0||flash.indexOf('아니에요')>0?' err':''),flash));
 var cars=[];
 S.nb.forEach(function(n){cars.push({key:'n'+n.p4,name:n.plate||n.p4,sub:n.share?(n.sv?'이웃 · ':'예시 이웃 · ')+(n.ho?n.ho+'호 · ':'')+'전화 '+telShow(n.tel):(n.sv?'이웃':'예시 이웃')+' · 정보 공유 안 함'+(S.notes[n.p4]?' · 내 메모: '+S.notes[n.p4]:''),st:stat(my,n.share?n.out:nout(n.p4)),out:n.share?n.out:nout(n.p4),mine:!n.share&&!!nout(n.p4),pl:n.plate||n.p4,nt:n.share?(n.ho?n.ho+'호':''):'공유 안 함',tel:n.share?n.tel:'',days:n.share?n.days||null:null,inn:n.share?n.inn||'':'',sv:!!n.sv});});
-S.temps.forEach(function(t){cars.push({key:'t'+t.p4,name:t.plate||t.p4,sub:'내 메모 · 나만 볼 수 있어요'+(t.home?' · 사는 곳 '+t.home:'')+(t.tel?' · 전화 '+telShow(t.tel):''),st:stat(my,t.out),out:t.out||'',pl:t.plate||t.p4,nt:'내 메모',tel:t.tel||'',home:t.home||''});});
+S.temps.forEach(function(t){if(t.here===false)return;cars.push({key:'t'+t.p4,name:t.plate||t.p4,sub:'내 메모 · 나만 볼 수 있어요'+(t.home?' · 사는 곳 '+t.home:'')+(t.tel?' · 전화 '+telShow(t.tel):''),st:stat(my,t.out),out:t.out||'',pl:t.plate||t.p4,nt:'내 메모',tel:t.tel||'',home:t.home||''});});
 var ord={ok:0,none:1,warn:2};cars.sort(function(a,b){return ord[a.st[1]]-ord[b.st[1]];});
 var pick=null,best=null,bestDay=null,nx=null;cars.forEach(function(c){if(c.key===S.behind)pick=c;if(!best&&c.st[1]==='ok'&&my!=='24:00')best=c;});
 if(my==='24:00'){var dz=daysOf(),t0=new Date().getDay();for(var q=1;q<=6&&!nx;q++){var dq=(t0+q)%7;if(dz[dq]&&dz[dq].use)nx={d:dq,q:q,out:dz[dq].out};}
@@ -1532,7 +1532,7 @@ else if(best){h.append(el('div','big',best.name+' 뒤를 추천드려요'),el('p
 else{h.append(el('div','big','빈자리에 대 주세요'),el('p','msg','주차된 차 '+unk.length+'대의 나가는 시간을 몰라요. 뒤에 대면 그 차가 못 나갈 수 있어요.'));}
 if(hold)h.append(el('p','msg hnote','지금은 위의 "입차했어요"를 눌러 주세요. 집에서 100m 넘게 나갔다 오면 자동 입차가 다시 켜져요.'));
 g1.append(h);})();
-g1.append(crow('미등록 차량 메모',S.temps.length?'내가 메모한 차 '+S.temps.length+'대 · 눌러서 보기·수정':'앱에 없는 차를 나만 보게 적어 둬요',function(){TMPV=null;TMPE=null;TMPH=false;TMPB=null;go('tmp');}));
+g1.append(crow('미등록 차량 메모',S.temps.length?'메모한 차 '+S.temps.length+'대 · 지금 주차 중 '+S.temps.filter(function(t){return t.here!==false;}).length+'대':'앱에 없는 차를 나만 보게 적어 둬요',function(){TMPV=null;TMPE=null;TMPH=false;TMPB=null;go('tmp');}));
 view.append(g1);
 function plateInto(e,x){var m=/^(.*?)(\d{4})(.*)$/.exec(x);if(!m)return;e.textContent='';e.classList.add('plt');if(m[1])e.append(el('span',null,m[1]));e.append(el('b',null,m[2]));if(m[3])e.append(el('span',null,m[3]));}
 function carRow(tm,k,pl,tag,nt,fn){var K={ok:['#DDF7E8','#1FA971'],warn:['#FFEAD5','#F08C2E'],none:['#EEF1F4','#9AA4AF'],me:['#D6ECFB','#0A76C6']}[k]||['#EEF1F4','#9AA4AF'];
@@ -1578,7 +1578,7 @@ var fc=g1.querySelector('.crow');if(fc)g1.insertBefore(g2,fc);else g1.append(g2)
 /* ---- 홈 건물 그림 + 나가는 순서 ---- */
 function sayHo(by){if(by==='me')return S.me.ho||0;var n=null;S.nb.forEach(function(x){if('n'+x.p4===by)n=x;});return n&&n.share&&n.ho?n.ho:0;}
 function nout(p4){return(S.nout&&S.nout[p4])||'';}
-function outCars(){var a=[];S.nb.forEach(function(n){a.push({key:'n'+n.p4,p4:n.p4,out:n.share?n.out:nout(n.p4)});});S.temps.forEach(function(t){a.push({key:'t'+t.p4,p4:t.p4,out:t.out||''});});return a;}
+function outCars(){var a=[];S.nb.forEach(function(n){a.push({key:'n'+n.p4,p4:n.p4,out:n.share?n.out:nout(n.p4)});});S.temps.forEach(function(t){if(t.here===false)return;a.push({key:'t'+t.p4,p4:t.p4,out:t.out||''});});return a;}
 function carSvg(x,y,fill,stroke,label,sub,dash){var d=dash?' stroke-dasharray="5 4"':'';
 return'<g transform="translate('+x+' '+y+')"><path d="M6 30v-9l8-13h52l12 13h8v9z" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round"'+d+'/><circle cx="24" cy="31" r="6" fill="#fff" stroke="'+stroke+'" stroke-width="2"'+d+'/><circle cx="70" cy="31" r="6" fill="#fff" stroke="'+stroke+'" stroke-width="2"'+d+'/><text x="46" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="'+stroke+'">'+label+'</text><text x="46" y="52" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5B6672">'+sub+'</text></g>';}
 function sceneEl(){var B=bld(),FL=floorList(),per=B&&!B.single?(B.per||1):0,list=fOn('say')?saysToday().filter(function(x){return!sayAnon(x);}):[];
@@ -1782,27 +1782,27 @@ function plateFmt(v){var x=String(v||'').replace(/\s/g,'');return x.length>4?x.s
 var TMPE=null,TMPV=null,TMPH=false,NED=null,TMPB=null;
 function bulkParse(txt){var out=[],seen={},skip=0,mine=S.me&&S.me.plate?S.me.plate.replace(/\s/g,'').slice(-4):'';S.temps.forEach(function(t){seen[t.p4]=1;});S.nb.forEach(function(n){if(n.sv)seen[n.p4]=1;});if(mine)seen[mine]=1;
 String(txt||'').split(/\n+/).forEach(function(ln){var ho=/(\d{3,4})\s*호(?!\s*\d{4})/.exec(ln),body=ho?ln.replace(ho[0],' '):ln,tels=[],pls=[];body=body.replace(/01\d[-\s.]?\d{3,4}[-\s.]?\d{4}/g,function(m){tels.push(m.replace(/\D/g,''));return' ';});body.replace(/(\d{2,3})\s*([가-힣])\s*(\d{4})/g,function(m,a,b,c){pls.push(a+b+c);return m;});
-pls.forEach(function(p){var p4=p.slice(-4);if(seen[p4]){skip++;return;}seen[p4]=1;out.push({p4:p4,plate:plateFmt(p),out:'',tel:tels[0]||'',home:ho?ho[1]+'호':''});});});return{list:out,skip:skip};}
+pls.forEach(function(p){var p4=p.slice(-4);if(seen[p4]){skip++;return;}seen[p4]=1;out.push({p4:p4,plate:plateFmt(p),out:'',tel:tels[0]||'',home:ho?ho[1]+'호':'',here:false});});});return{list:out,skip:skip};}
 function tmp(){
 var ed0=TMPE!=null&&S.temps[TMPE];head(ed0?'메모 수정':'미등록 차량 메모',ed0?'':'나만 볼 수 있고, 나가는 순서에 "내 메모"로 표시돼요.',function(){TMPE=null;TMPV=null;go('home');},ed0?(ed0.plate||ed0.p4)+' 메모를 고쳐요':'앱에 없는 차를 메모해 두세요');
 var ed=TMPE!=null&&S.temps[TMPE]?S.temps[TMPE]:null;if(!ed)TMPE=null;
 if(!TMPV)TMPV='new';
 if(!ed){var sg2=optGrid([['new','새로 등록'],['list','미등록 차량 '+S.temps.length+'대']],TMPV,function(v){TMPV=v;render();});sg2.className='grid2 seg2';view.append(sg2);}
 if(!ed&&TMPV==='list'&&!S.temps.length){var eg=grp();eg.append(el('p','msg','아직 메모한 차가 없어요. "새로 등록"에서 차 번호와 출차 시간을 적어 두세요.'));view.append(eg);}
-if(S.temps.length&&!ed&&TMPV==='list'){var lg=grp('내가 메모한 차 '+S.temps.length+'대'),lb=el('div','flist');lb.style.padding='0';lg.append(lb);
+if(S.temps.length&&!ed&&TMPV==='list'){var lg=grp('메모한 차 '+S.temps.length+'대 · 주차 중 '+S.temps.filter(function(t){return t.here!==false;}).length+'대'),lb=el('div','flist');lb.style.padding='0';lg.append(lb);
 S.temps.forEach(function(x,k){var r=el('div','frow'+(ed===x?' me':''));r.style.cursor='default';var w=el('b','fc',x.plate||x.p4),t=el('span','ft','출차 '+(x.out||'모름')+(x.home?' · '+x.home:'')+(x.tel?' · '+telShow(x.tel):''));
-var eb=btn('link',ed===x?'수정 중':'수정',function(){TMPE=k;render();window.scrollTo(0,0);});eb.setAttribute('aria-label',(x.plate||x.p4)+' 메모 수정');eb.style.cssText='flex:none;min-height:44px;padding:0 6px';
-var db=btn('link','삭제',function(){S.temps.splice(k,1);TMPE=null;save();render();});db.setAttribute('aria-label',(x.plate||x.p4)+' 메모 삭제');db.style.cssText='flex:none;min-height:44px;padding:0 6px;color:#C4353A';
-r.append(w,t,eb,db);lb.append(r);});view.append(lg);}
+var eb=btn('link','수정',function(){TMPE=k;TMPH=false;render();window.scrollTo(0,0);});eb.setAttribute('aria-label',(x.plate||x.p4)+' 메모 수정');eb.style.cssText='flex:none;min-height:44px;padding:0 6px';
+var on=x.here!==false,sb=el('button','sw');sb.type='button';sb.setAttribute('role','switch');sb.setAttribute('aria-checked',String(on));sb.setAttribute('aria-label',(x.plate||x.p4)+' 지금 주차 중');sb.append(el('i'));sb.style.flex='none';sb.addEventListener('click',function(){x.here=!on;save();render();});
+r.append(w,t,eb,sb);lb.append(r);});lg.append(el('p','msg','스위치를 켠 차만 홈의 나가는 순서에 나와요. 꺼 두면 연락처만 저장해 둔 거예요.'));view.append(lg);}
 if(!ed&&TMPV==='list')return;
 if(!ed&&TMPB!==null){var bc=el('div','card regf'),bh=el('h3','flh','여러 대 한꺼번에 넣기'),bl=el('label'),bt=el('textarea'),br=bulkParse(TMPB),bp=el('p','msg');bh.style.margin='0 0 4px';bl.append('한 줄에 한 집씩 붙여 넣어 주세요');bt.rows=8;bt.value=TMPB;bt.placeholder='예: 302호 14버 2567 010-0000-0000';bl.append(bt);
 function bsum(){br=bulkParse(bt.value);bp.textContent=br.list.length?'새로 넣을 차 '+br.list.length+'대'+(br.skip?' · 이미 있는 차 '+br.skip+'대는 빼요':''):(bt.value.trim()?'차량 번호를 찾지 못했어요. 예: 14버 2567':'호수, 차량 번호, 전화번호를 알아서 찾아요.');}bt.addEventListener('input',function(){TMPB=bt.value;bsum();});bsum();
-bc.append(bh,bl,bp,el('p','msg','출차 시간은 "모름"으로 들어가요. 나중에 차마다 고칠 수 있어요. 나만 볼 수 있고 공유되지 않아요.'),btn('btn','한꺼번에 저장하기',function(){br=bulkParse(bt.value);if(!br.list.length)return bsum();br.list.forEach(function(o){S.temps.push(o);});var n=br.list.length;TMPB=null;TMPV='list';save();toast(n+'대를 메모했어요');render();}),btn('btn2','그만두기',function(){TMPB=null;render();}));view.append(bc);return;}
-var T=ed?{p:ed.plate||ed.p4,o:ed.out,t:ed.tel||'',h:ed.home||''}:{p:'',o:'07:00',t:'',h:''},c=el('div','card regf'),er=el('p','msg err'),tp=timePick(T.o,function(v){T.o=v;}),sg=tp[0],tf=tp[1];
-var ch=el('h3','flh',ed?(ed.plate||ed.p4)+' 메모 수정':'새 메모');ch.style.margin='0 0 4px';c.append(ch,field('차량 번호','text',T.p,PLPH,function(v){T.p=v;er.textContent='';}),el('div','lab','예상 출차 시간'),sg,tf,field('차주 전화번호 (선택)','tel',T.t,'010-0000-0000',function(v){T.t=v;}),field('차주가 사는 곳 (선택)','text',T.h,'예: 3층 302호',function(v){T.h=v;}),el('p','msg','전화를 안 받을 때 찾아갈 수 있게 적어 두는 메모예요. 나만 볼 수 있고 공유되지 않아요.'),er,
+bc.append(bh,bl,bp,el('p','msg','연락처만 저장돼요. 그 차가 실제로 주차돼 있을 때 목록에서 "주차 중"을 켜면 나가는 순서에 나와요. 나만 볼 수 있어요.'),btn('btn','한꺼번에 저장하기',function(){br=bulkParse(bt.value);if(!br.list.length)return bsum();br.list.forEach(function(o){S.temps.push(o);});var n=br.list.length;TMPB=null;TMPV='list';save();toast(n+'대를 메모했어요');render();}),btn('btn2','그만두기',function(){TMPB=null;render();}));view.append(bc);return;}
+var T=ed?{p:ed.plate||ed.p4,o:ed.out,t:ed.tel||'',h:ed.home||'',here:ed.here!==false}:{p:'',o:'07:00',t:'',h:'',here:true},c=el('div','card regf'),er=el('p','msg err'),tp=timePick(T.o,function(v){T.o=v;}),sg=tp[0],tf=tp[1];
+var ch=el('h3','flh',ed?(ed.plate||ed.p4)+' 메모 수정':'새 메모');ch.style.margin='0 0 4px';c.append(ch,field('차량 번호','text',T.p,PLPH,function(v){T.p=v;er.textContent='';}),el('div','lab','예상 출차 시간'),sg,tf,field('차주 전화번호 (선택)','tel',T.t,'010-0000-0000',function(v){T.t=v;}),field('차주가 사는 곳 (선택)','text',T.h,'예: 3층 302호',function(v){T.h=v;}),swRow('지금 주차 중','켜면 홈의 나가는 순서에 나와요',T.here,function(v){T.here=v;}),el('p','msg','전화를 안 받을 때 찾아갈 수 있게 적어 두는 메모예요. 나만 볼 수 있고 공유되지 않아요.'),er,
 btn('btn',ed?'수정한 내용 저장하기':'메모 저장하기',function(){if(!plateOk(T.p))return er.textContent=PLERR;
-if(!T.o)return er.textContent='예상 출차 시간을 입력해 주세요.';
-var o={p4:T.p.replace(/\s/g,'').slice(-4),plate:plateFmt(T.p),out:T.o,tel:T.t.trim(),home:T.h.trim()};
+if(!T.o&&T.here)return er.textContent='예상 출차 시간을 골라 주세요. 모르면 "지금 주차 중"을 끄고 연락처만 저장할 수 있어요.';
+var o={p4:T.p.replace(/\s/g,'').slice(-4),plate:plateFmt(T.p),out:T.o,tel:T.t.trim(),home:T.h.trim(),here:T.here};
 if(ed){S.temps[TMPE]=o;TMPE=null;save();toast('메모를 고쳤어요');if(TMPH){TMPH=false;TMPV=null;go('home');}else{TMPV='list';render();}}else{S.temps.push(o);save();TMPV='list';toast('메모를 저장했어요');render();}}));
 if(!ed)c.append(btn('link','여러 대 한꺼번에 넣기',function(){TMPB='';render();window.scrollTo(0,0);}));
 if(ed){c.append(btn('btn2','수정 그만두기',function(){TMPE=null;if(TMPH){TMPH=false;TMPV=null;go('home');}else{TMPV='list';render();}}));var dl=btn('link','삭제',function(){S.temps.splice(TMPE,1);TMPE=null;save();render();});dl.setAttribute('aria-label','이 메모 삭제');dl.style.color='#C4353A';c.append(dl);}
