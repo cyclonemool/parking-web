@@ -1282,6 +1282,7 @@ var eb=el('p','msg err');eb.setAttribute('role','alert');g.append(btn('btn','연
 var ub=el('div','aiurl',S.ai.url);ub.setAttribute('aria-label','내 연결 주소');g.append(el('p','msg','아래 주소를 AI 앱에 한 번 붙여 넣으면 돼요.'),ub,btn('btn','주소 복사',function(){aiCopy(S.ai.url);}));
 var w=el('p','msg','이 주소를 아는 사람은 내 메모를 보고 고칠 수 있어요. 남에게 보여 주지 마세요.');w.style.color='#C4353A';g.append(w);
 var st=el('ol','aisteps');[['클로드','설정 → 커넥터 → "사용자 정의 커넥터 추가"에 주소를 붙여 넣어요.'],['챗GPT','웹에서 플러그인 → + → "사용자 정의 MCP 서버 추가"에 주소를 넣고, 인증은 "없음"을 골라요. 요금제에 따라 안 될 수 있어요.'],['말로 시키기','"오늘의 주차에 12가 3456, 8시 출차로 메모해 줘"처럼 말해요.']].forEach(function(x){var li=el('li');li.append(el('b',null,x[0]),document.createTextNode(' '+x[1]));st.append(li);});g.append(st);
+var ca=el('a','btn2 linkbtn','클로드 열기');ca.href='https://claude.ai/new?q='+encodeURIComponent('오늘의 주차에 메모해 줘: ');ca.target='_blank';ca.rel='noopener';ca.style.cssText='display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;margin-top:8px';g.append(ca);
 g.append(swRow('홈에 보이기','홈에 "AI 비서 연결됨" 줄을 보여요',S.ai.home!==false,function(v){S.ai.home=v;save();}));
 g.append(btn('btn2','주소 새로 만들기',function(){confirmBox('주소를 새로 만들까요?','지금 주소는 더 못 써요. AI 앱에 새 주소를 다시 넣어야 해요.','새로 만들기',function(){sbRpcT('ai_link_create',{}).then(function(t){S.ai.url=SB.url+'/functions/v1/ai/'+t;save();toast('새 주소를 만들었어요');render();},function(){toast('만들지 못했어요. 다시 눌러 주세요.');});});}));
 g.append(btn('btn2','연결 끊기',function(){confirmBox('AI 비서 연결을 끊을까요?','주소가 꺼지고 서버에 올라간 내 메모가 지워져요. 이 폰의 메모는 그대로 남아요.','연결 끊기',function(){sbRpcT('ai_link_off',{}).then(function(){S.ai={on:false};AISIG=null;save();toast('연결을 끊었어요');render();},function(){toast('끊지 못했어요. 다시 눌러 주세요.');});});}));
@@ -1405,7 +1406,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 10:54';
+var BUILD='12-22 10:59';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
