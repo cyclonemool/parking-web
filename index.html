@@ -1300,6 +1300,26 @@ function sbStore(j){var a={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(
 function sbToken(){var a=sbAuth();if(a&&a.at&&a.exp-Date.now()>60000)return Promise.resolve(a.at);
 if(a&&a.rt)return sbReq('/auth/v1/token?grant_type=refresh_token',{refresh_token:a.rt}).then(function(j){return sbStore(j).at;},function(e){if(e.status===400||e.status===401||e.status===403){try{localStorage.removeItem(SBK);}catch(x){}return sbToken();}throw e;});
 return sbReq('/auth/v1/signup',{}).then(function(j){S.sb=null;return sbStore(j).at;});}
+/* 구글 로그인(웹 먼저): 지금 계정에 구글 계정을 이어 붙여요. 건물·차·메모는 그대로 남아요. */
+var GK='parking-g'+(PF?'-p'+PF:''),GMSG='';
+function gBack(){return location.origin+location.pathname+(PF?'?p='+PF:'');}
+function sbGet(path,tok){return fetch(SB.url+path,{headers:{'apikey':SB.key,'Authorization':'Bearer '+tok}}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var er=new Error((j&&(j.message||j.msg||j.error_description))||('HTTP '+r.status));er.status=r.status;er.code=j&&(j.error_code||j.code);throw er;}return j;});});}
+function gWho(){return sbToken().then(function(t){return sbGet('/auth/v1/user',t);}).then(function(u){var em='';((u&&u.identities)||[]).forEach(function(i){if(i.provider==='google')em=(i.identity_data&&i.identity_data.email)||u.email||'구글 계정';});var was=S.acc&&S.acc.email||'';S.acc=em?{email:em}:null;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(was!==em&&scr==='me')render();return em;});}
+function gLink(eb){if(APPNO){eb.textContent='폰 앱에서는 아직 준비 중이에요. 지금은 웹에서만 돼요.';return;}eb.textContent='구글로 이동하는 중이에요…';
+sbToken().then(function(t){return sbGet('/auth/v1/user/identities/authorize?provider=google&skip_http_redirect=true&redirect_to='+encodeURIComponent(gBack()),t);}).then(function(j){if(!j||!j.url)throw new Error('no url');try{localStorage.setItem(GK,'link');}catch(e){}location.href=j.url;},function(e){eb.textContent=/manual linking/i.test(String(e&&e.message))?'서버에서 계정 연결이 아직 꺼져 있어요.':'구글로 이동하지 못했어요. 잠시 뒤 다시 눌러 주세요.';});}
+function gReturn(){var h=String(location.hash||'').replace(/^#/,''),q=String(location.search||'').replace(/^\?/,''),mode='';try{mode=localStorage.getItem(GK)||'';}catch(e){}
+if(!mode||(!/(^|&)(access_token|error)=/.test(h)&&!/(^|&)error=/.test(q)))return;try{localStorage.removeItem(GK);}catch(e){}
+var P={};(h+'&'+q).split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));});
+try{history.replaceState(null,'',gBack());}catch(e){}
+if(P.access_token&&P.refresh_token){sbStore({access_token:P.access_token,refresh_token:P.refresh_token,expires_in:parseInt(P.expires_in,10)||3600});GMSG='ok';gWho().then(function(em){if(em)toast('구글 계정을 연결했어요');},function(){});}
+else GMSG=P.error_code==='identity_already_exists'?'dup':P.error==='access_denied'?'no':'err';
+if(S&&S.me)setTimeout(function(){MEO['구글 로그인']=true;go('me');},0);}
+function gBox(){var g=grp('구글 로그인'),eb=el('p','msg err');eb.setAttribute('role','alert');
+if(S.acc&&S.acc.email){g.append(el('p','msg','구글 계정에 연결돼 있어요.'),el('div','aiurl',S.acc.email),el('p','msg','건물·차 정보가 이 계정에 묶여 있어요.'));return g;}
+g.append(el('p','msg','구글 계정을 연결하면 건물·차 정보가 그 계정에 묶여요. 지금 정보는 그대로 남아요.'));
+if(GMSG==='dup')eb.textContent='이 구글 계정은 이미 다른 기기에 연결돼 있어요. 다른 기기 정보 불러오기는 아직 준비 중이에요.';
+else if(GMSG==='no')eb.textContent='구글에서 취소했어요.';else if(GMSG==='err')eb.textContent='연결하지 못했어요. 다시 눌러 주세요.';
+g.append(btn('btn','구글로 로그인',function(){if(!S.sb||!S.sb.on){eb.textContent='서버와 연결된 뒤에 할 수 있어요. 잠시 뒤 다시 눌러 주세요.';return;}gLink(eb);}),eb);return g;}
 function devOn(){return!!(S&&S.dev&&S.dev.on&&S.dev.code);}
 function sbAddr(){if(!S||!S.me)return'';if(devOn())return'__dev__ '+S.dev.code;return String(S.me.bldg||S.me.addr||'').trim();}
 function myHo(){var m=S.me||{},u=unitHo(m.unit);return{ho:m.ho||u.ho,floor:m.floor||u.floor};}
@@ -1408,7 +1428,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 12:30';
+var BUILD='12-23 00:57';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2538,7 +2558,7 @@ ag.append(swRow('도착하면 목소리로 알려 주기','어디에 대면 좋�
 if(S.auto&&S.me.home){ag.append(swRow('앱을 닫아도 자동 입차','도착하면 알림을 보내요',!!S.autoBg,function(v){S.autoBg=v;S.bgStat=v?'wait':'off';save();render();bgApply(v).then(function(){save();if(scr==='me')render();});}));
 ag.append(el('p','msg'+(S.autoBg&&S.bgStat&&S.bgStat!=='ok'&&S.bgStat!=='wait'?' err':''),!S.autoBg?'켜면 위치 권한을 \"항상 허용\"으로 요청해요. 앱을 열지 않아도 도착을 알아채고 알림을 보내요.':S.bgStat==='wait'?'권한을 확인하는 중이에요…':(BGMSG[S.bgStat]||'')));}
 var eg=grp('119·112 전화 버튼');eg.append(swRow('119·112 바로 걸기','켜면 위험 알림 화면의 버튼이 전화로 이어져요',!!S.sosOn,function(v){S.sosOn=v;save();toast(v?'119·112 전화 버튼을 켰어요':'119·112 전화 버튼을 껐어요');}));
-view.append(ag,eg,aiBox(),officeBox(),floorBox());
+view.append(ag,eg,gBox(),aiBox(),officeBox(),floorBox());
 if(S.role==='manager')view.append(featBox());
 var dg=grp('개발자 테스트'),dv=S.dev||{on:false,code:''};dg.append(swRow('테스트 건물에서 쓰기','켜면 실제 이웃에게 내 차가 안 보여요',!!dv.on,function(v){S.dev={on:v,code:dv.code||Math.random().toString(36).slice(2,8)};save();sbSchedule(0,true);render();}));
 var dg0=dg.children.length;dg.append(el('div','lab','자동 입차·알림 시험'));
@@ -2609,7 +2629,7 @@ document.addEventListener('input',draftSave,true);document.addEventListener('cha
 if(!S.me){try{var dr0=JSON.parse(localStorage.getItem(DK)||'null');if(dr0&&dr0.D&&typeof dr0.D.addr==='string'){D=dr0.D;step=dr0.step||0;scr='reg';}}catch(e){}}
 render();
 sbSchedule(800,true);
-selfUpdate();appUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden){selfUpdate();appUpdate();aiPull(true);}});setTimeout(function(){aiPull(true);},3000);setInterval(function(){if(!document.hidden)aiPull();},30000);
+gReturn();window.addEventListener('hashchange',gReturn);if(S&&S.acc)setTimeout(function(){gWho().then(function(){},function(){});},4000);selfUpdate();appUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden){selfUpdate();appUpdate();aiPull(true);}});setTimeout(function(){aiPull(true);},3000);setInterval(function(){if(!document.hidden)aiPull();},30000);
 })();
 </script>
 </body>
