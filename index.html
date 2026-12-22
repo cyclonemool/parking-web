@@ -1382,7 +1382,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 00:42';
+var BUILD='12-22 10:37';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2342,6 +2342,7 @@ var g=el('div','pbtns'),tel=!p.me&&(p.tel||(k4&&S.ntel&&S.ntel[k4]))||'';if(tel)
 var ed=el('div','form pmemo');ed.hidden=true;if(k4){if(!S.ntel)S.ntel={};var n1=S.notes[k4]||'',n2=S.ntel[k4]||'';ed.append(field('사는 곳 메모 (나만 보기)','text',n1,'예: 3층 303호',function(v){n1=v;}),field('전화번호 메모 (나만 보기)','tel',n2,'010-0000-0000',function(v){n2=v;}),el('p','msg','내 폰에만 저장되고 이웃에게는 보이지 않아요.'),btn('btn','메모 저장하기',function(){if(n1.trim())S.notes[k4]=n1.trim();else delete S.notes[k4];if(n2.trim())S.ntel[k4]=n2.trim();else delete S.ntel[k4];save();m.remove();toast('메모를 저장했어요');render();}));
 var mb=btn('btn2',S.notes[k4]||S.ntel[k4]?'메모 수정':'메모 남기기',function(){ed.hidden=!ed.hidden;g.hidden=!ed.hidden;if(!ed.hidden){var f0=ed.querySelector('input');if(f0)f0.focus();}});mb.style.whiteSpace='nowrap';g.append(mb);ed.append(btn('btn2','취소',function(){ed.hidden=true;g.hidden=false;}));}
 if(S.role==='manager'&&!p.me&&p.plate){var ib=btn('btn2','개별 공지',function(){m.remove();var to={};to['n'+p.plate.replace(/\s/g,'').slice(-4)]=true;N={t:'',b:'',all:false,to:to,push:true};go('nwrite');});ib.style.whiteSpace='nowrap';g.append(ib);}
+if(S.sb&&S.sb.on&&S.sb.approver&&!p.me&&p.id){var kb=btn('btn2','내보내기',function(){m.remove();confirmBox('이 이웃을 건물에서 내보낼까요?',(hl||'이 집')+(p.plate?' · '+p.plate:'')+' 등록이 지워져요. 그 이웃은 다시 가입할 수 있어요.','내보내기',function(){sbRpcT('kick_member',{p_user:p.id}).then(function(ok){if(S.sb.mem)S.sb.mem=S.sb.mem.filter(function(y){return y.id!==p.id;});toast(ok?'내보냈어요':'이미 나간 이웃이에요');PPL.at=0;render();sbSchedule(300,true);},function(){toast('내보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');});});});kb.style.whiteSpace='nowrap';kb.style.color='#C4353A';g.append(kb);}
 g.append(btn('btn2','닫기',function(){m.remove();}));
 bx.append(el('div','big',(p.me?'우리 집':hl||'층·호수 모름')+(p.role==='manager'?' · 관리인':'')),tb,g,ed);m.append(bx);m.addEventListener('click',function(e){if(e.target===m)m.remove();});document.body.append(m);}
 var flHi=0,flLo=1;
