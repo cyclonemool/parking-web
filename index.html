@@ -568,6 +568,7 @@ html.intoss #tabs{border-top:1px solid #F2F4F6}
 html.intoss{touch-action:manipulation}
 html.intoss .extsrv{display:none}
 .sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sg4 .stat{min-height:60px;padding:8px 6px;border-radius:12px;align-items:center;text-align:center;gap:1px}.sg4 .stat b{font-size:18px;letter-spacing:-.02em}.sg4 .stat span{font-size:11.5px;white-space:nowrap}
+.aiurl{font-size:12.5px;line-height:1.45;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 10px;color:var(--sub);user-select:all;-webkit-user-select:all}.aisteps{margin:10px 0 6px;padding-left:20px;font-size:13.5px;line-height:1.5;color:var(--sub)}.aisteps li{margin:4px 0}.aisteps b{color:var(--ink)}
 </style>
 <style>/* required styles */
 
@@ -1262,7 +1263,29 @@ function seed(){return{v:1,me:null,parked:false,temps:[],today:null,behind:null,
 var S=null;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
 if(!S||S.v!==1)S=seed();
-function save(){if(E&&E.on)lotHist();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}bgSync();sbSchedule(1200);}
+function save(){if(E&&E.on)lotHist();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}bgSync();sbSchedule(1200);aiTouch();}
+/* AI 비서 연결(시험): 켠 사람만 메모를 서버에 나만 보게 올려요. 개인 주소 = SB.url/functions/v1/ai/<열쇠> */
+var AISIG=null,AIT=null,AIBUSY=false,AIPULL=0;
+function aiOn(){return!!(S&&S.ai&&S.ai.on);}
+function aiBundle(){return{temps:S.temps||[],notes:S.notes||{},ntel:S.ntel||{},nout:S.nout||{}};}
+function aiTouch(){if(!aiOn())return;var sg=JSON.stringify(aiBundle());if(AISIG===null){AISIG=sg;return;}if(sg===AISIG)return;AISIG=sg;S.ai.dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}clearTimeout(AIT);AIT=setTimeout(aiPush,1500);}
+function aiPush(){if(!aiOn()||AIBUSY)return Promise.resolve();AIBUSY=true;return sbRpcT('memos_put',{p_data:aiBundle()}).then(function(at){AIBUSY=false;S.ai.at=at;S.ai.dirty=false;S.ai.err='';try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},function(e){AIBUSY=false;S.ai.err=String(e&&e.message||e);});}
+function aiPull(force){if(!aiOn()||AIBUSY||(!force&&Date.now()-AIPULL<15000))return;AIPULL=Date.now();AIBUSY=true;sbRpcT('memos_get',{}).then(function(r){AIBUSY=false;if(!r||!r.at||r.at===S.ai.at){if(S.ai.dirty||!r||!r.at)aiPush();return;}var d=r.data||{},sv=Array.isArray(d.temps)?d.temps:[];
+if(S.ai.dirty){var mine={};(S.temps||[]).forEach(function(t){mine[t.p4]=1;});sv.forEach(function(t){if(t&&t.p4&&!mine[t.p4])S.temps.push(t);});S.ai.at=r.at;AISIG=null;aiTouch();aiPush();}
+else{S.temps=sv.filter(function(t){return t&&t.p4;});if(d.notes)S.notes=d.notes;if(d.ntel)S.ntel=d.ntel;if(d.nout)S.nout=d.nout;S.ai.at=r.at;AISIG=JSON.stringify(aiBundle());try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+if(scr==='home'||scr==='tmp')render();},function(){AIBUSY=false;});}
+function aiCopy(t){function fb(){var a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();toast(ok?'주소를 복사했어요':'복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.');}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('주소를 복사했어요');},fb);else fb();}
+function aiBox(){var on=aiOn(),g=grp('AI 비서 연결 (시험)');
+if(!on){g.append(el('p','msg','클로드나 챗GPT에 이 앱을 연결하면 "12가 3456 옆에 댔어, 8시에 나간대"처럼 말로 메모를 넣고, 주차 현황도 물어볼 수 있어요.'),el('p','msg','켜면 내 메모(차 번호·시간·전화·사는 곳)가 서버에 나만 보게 저장돼요. 끄면 서버에서 지워져요.'));
+var eb=el('p','msg err');eb.setAttribute('role','alert');g.append(btn('btn','연결 주소 만들기',function(){if(!S.sb||!S.sb.on){eb.textContent='서버와 연결된 뒤에 만들 수 있어요. 잠시 뒤 다시 눌러 주세요.';return;}sbRpcT('ai_link_create',{}).then(function(t){S.ai={on:true,url:SB.url+'/functions/v1/ai/'+t,home:true,at:0,dirty:true};AISIG=JSON.stringify(aiBundle());save();aiPush();toast('연결 주소를 만들었어요');render();},function(){eb.textContent='만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';});}),eb);return g;}
+var ub=el('div','aiurl',S.ai.url);ub.setAttribute('aria-label','내 연결 주소');g.append(el('p','msg','아래 주소를 AI 앱에 한 번 붙여 넣으면 돼요.'),ub,btn('btn','주소 복사',function(){aiCopy(S.ai.url);}));
+var w=el('p','msg','이 주소를 아는 사람은 내 메모를 보고 고칠 수 있어요. 남에게 보여 주지 마세요.');w.style.color='#C4353A';g.append(w);
+var st=el('ol','aisteps');[['클로드','설정 → 커넥터 → "사용자 정의 커넥터 추가"에 주소를 붙여 넣어요.'],['챗GPT','웹에서 플러그인 → + → "사용자 정의 MCP 서버 추가"에 주소를 넣고, 인증은 "없음"을 골라요. 요금제에 따라 안 될 수 있어요.'],['말로 시키기','"오늘의 주차에 12가 3456, 8시 출차로 메모해 줘"처럼 말해요.']].forEach(function(x){var li=el('li');li.append(el('b',null,x[0]),document.createTextNode(' '+x[1]));st.append(li);});g.append(st);
+g.append(swRow('홈에 보이기','홈에 "AI 비서 연결됨" 줄을 보여요',S.ai.home!==false,function(v){S.ai.home=v;save();}));
+g.append(btn('btn2','주소 새로 만들기',function(){confirmBox('주소를 새로 만들까요?','지금 주소는 더 못 써요. AI 앱에 새 주소를 다시 넣어야 해요.','새로 만들기',function(){sbRpcT('ai_link_create',{}).then(function(t){S.ai.url=SB.url+'/functions/v1/ai/'+t;save();toast('새 주소를 만들었어요');render();},function(){toast('만들지 못했어요. 다시 눌러 주세요.');});});}));
+g.append(btn('btn2','연결 끊기',function(){confirmBox('AI 비서 연결을 끊을까요?','주소가 꺼지고 서버에 올라간 내 메모가 지워져요. 이 폰의 메모는 그대로 남아요.','연결 끊기',function(){sbRpcT('ai_link_off',{}).then(function(){S.ai={on:false};AISIG=null;save();toast('연결을 끊었어요');render();},function(){toast('끊지 못했어요. 다시 눌러 주세요.');});});}));
+return g;}
 
 /* ---- 서버(Supabase) 연결 1단계: 같은 건물 이웃의 주차 정보 ---- */
 var SB={url:'https://mgnbehtbjnornojrxfeb.supabase.co',key:'sb_publishable_KZrffFwZMAqRgWWd4WGndQ_EcAv_VfY'},SBK='parking-sb-auth'+(PF?'-p'+PF:''),sbBusy=false,sbT=null,sbAgain=false,sbPulled=0;
@@ -1382,7 +1405,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr='splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-22 10:37';
+var BUILD='12-22 10:54';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1474,7 +1497,7 @@ if(LITE)return;/* 가벼운 판 1차: 주차만 */
 view.append(el('h2','ptitle','우리 건물 생활'));
 var g3=grp('자주 쓰는 메뉴');g3.classList.add('calm');g3.append(quickMenu());
 var un=unread();if(un.length)g3.append(crow('새 공지 '+un.length+'건',un[0].title,function(){if(un.length===1){NV=un[0].id;go('nview');}else go('notice');},{tint:true,icon:QI.bell}));
-var rr0=rcRow();if(rr0)g3.append(rr0);var fr=feeRow();if(fr)g3.append(fr);
+if(aiOn()&&S.ai.home!==false)g3.append(crow('AI 비서 연결됨','클로드·챗GPT에 말로 메모할 수 있어요',function(){MEO['AI 비서 연결 (시험)']=true;go('me');}));var rr0=rcRow();if(rr0)g3.append(rr0);var fr=feeRow();if(fr)g3.append(fr);
 var pt=pTodo();if(pt.length)g3.append(crow('투표가 진행 중이에요',pt[0].title,function(){PW2=null;go('poll');},{tint:true,icon:QI.vote}));
 var nh=S.helps.filter(function(h){return newC(h);});if(nh.length)g3.append(crow('새 댓글 '+newCAll()+'개',nh[0].title,function(){if(nh.length===1){HV=nh[0].id;HR='';go('hview');}else go('help');},{tint:true,icon:QI.heart}));
 var ru=S.reqs.filter(function(r){return r.by==='me'&&r.upd;});if(ru.length)g3.append(crow('민원에 새 소식이 있어요',ru[0].title+' · '+RST[ru[0].status][0],function(){go('req');},{tint:true,icon:QI.chat}));
@@ -2512,7 +2535,7 @@ ag.append(swRow('도착하면 목소리로 알려 주기','어디에 대면 좋�
 if(S.auto&&S.me.home){ag.append(swRow('앱을 닫아도 자동 입차','도착하면 알림을 보내요',!!S.autoBg,function(v){S.autoBg=v;S.bgStat=v?'wait':'off';save();render();bgApply(v).then(function(){save();if(scr==='me')render();});}));
 ag.append(el('p','msg'+(S.autoBg&&S.bgStat&&S.bgStat!=='ok'&&S.bgStat!=='wait'?' err':''),!S.autoBg?'켜면 위치 권한을 \"항상 허용\"으로 요청해요. 앱을 열지 않아도 도착을 알아채고 알림을 보내요.':S.bgStat==='wait'?'권한을 확인하는 중이에요…':(BGMSG[S.bgStat]||'')));}
 var eg=grp('119·112 전화 버튼');eg.append(swRow('119·112 바로 걸기','켜면 위험 알림 화면의 버튼이 전화로 이어져요',!!S.sosOn,function(v){S.sosOn=v;save();toast(v?'119·112 전화 버튼을 켰어요':'119·112 전화 버튼을 껐어요');}));
-view.append(ag,eg,officeBox(),floorBox());
+view.append(ag,eg,aiBox(),officeBox(),floorBox());
 if(S.role==='manager')view.append(featBox());
 var dg=grp('개발자 테스트'),dv=S.dev||{on:false,code:''};dg.append(swRow('테스트 건물에서 쓰기','켜면 실제 이웃에게 내 차가 안 보여요',!!dv.on,function(v){S.dev={on:v,code:dv.code||Math.random().toString(36).slice(2,8)};save();sbSchedule(0,true);render();}));
 var dg0=dg.children.length;dg.append(el('div','lab','자동 입차·알림 시험'));
@@ -2583,7 +2606,7 @@ document.addEventListener('input',draftSave,true);document.addEventListener('cha
 if(!S.me){try{var dr0=JSON.parse(localStorage.getItem(DK)||'null');if(dr0&&dr0.D&&typeof dr0.D.addr==='string'){D=dr0.D;step=dr0.step||0;scr='reg';}}catch(e){}}
 render();
 sbSchedule(800,true);
-selfUpdate();appUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden){selfUpdate();appUpdate();}});
+selfUpdate();appUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden){selfUpdate();appUpdate();aiPull(true);}});setTimeout(function(){aiPull(true);},3000);setInterval(function(){if(!document.hidden)aiPull();},30000);
 })();
 </script>
 </body>
