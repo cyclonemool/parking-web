@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://mgnbehtbjnornojrxfeb.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>오늘의 주차 · AI 비서 연결</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#eaf5fe;color:#12324a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;line-height:1.5}
+main{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:26px 22px;box-shadow:0 8px 30px rgba(30,110,170,.14)}
+h1{font-size:21px;margin:0 0 6px;line-height:1.35;word-break:keep-all}
+.app{font-size:14px;color:#1c7ed6;font-weight:700;margin:0 0 14px}
+p{margin:0 0 12px;font-size:15px;word-break:keep-all}
+ul{margin:0 0 16px;padding:12px 14px 12px 30px;background:#f1f8ff;border-radius:12px;font-size:15px}
+li{margin:3px 0}
+.who{font-size:14px;color:#4a6b82;background:#f6f8fa;border-radius:10px;padding:9px 12px;margin:0 0 16px;word-break:break-all}
+button{display:block;width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin:0 0 10px}
+.go{background:#1c8fe6;color:#fff}.no{background:#eef2f5;color:#2b4a60}
+button:focus-visible{outline:3px solid #0b5fa5;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.err{color:#c92a2a;font-size:14px;min-height:20px;margin:4px 0 0}
+.sm{font-size:13px;color:#5d7a8f;margin:8px 0 0}
+</style></head><body><main id="m" aria-live="polite"><p>잠시만요…</p></main>
+<script>
+(function(){
+var SB='https://mgnbehtbjnornojrxfeb.supabase.co',KEY='sb_publishable_KZrffFwZMAqRgWWd4WGndQ_EcAv_VfY',K='parking-consent-v1';
+var m=document.getElementById('m');
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function show(){m.textContent='';for(var i=0;i<arguments.length;i++)if(arguments[i])m.append(arguments[i]);}
+function st(){try{return JSON.parse(sessionStorage.getItem(K)||'{}');}catch(e){return{};}}
+function put(o){try{sessionStorage.setItem(K,JSON.stringify(o));}catch(e){}}
+function req(method,path,tok,body){var h={'apikey':KEY};if(tok)h.Authorization='Bearer '+tok;if(body)h['Content-Type']='application/json';
+return fetch(SB+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var er=new Error((j&&(j.msg||j.message||j.error_description))||('HTTP '+r.status));er.status=r.status;throw er;}return j;});});}
+function b64u(buf){var s='';Array.prototype.forEach.call(new Uint8Array(buf),function(b){s+=String.fromCharCode(b);});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function fail(t){show(el('p','app','오늘의 주차'),el('h1',null,'연결하지 못했어요'),el('p',null,t),el('p','sm','AI 앱에서 연결을 처음부터 다시 눌러 주세요.'));}
+var q=new URLSearchParams(location.search),S=st();
+if(q.get('authorization_id')){S={aid:q.get('authorization_id')};put(S);}
+var code=q.get('code'),oerr=q.get('error');
+try{history.replaceState(null,'',location.pathname);}catch(e){}
+if(!S.aid||!/^[A-Za-z0-9_-]{8,128}$/.test(S.aid)){fail('연결 요청이 없는 주소예요.');return;}
+
+function login(msg){var eb=el('p','err',msg||'');eb.setAttribute('role','alert');
+var b=el('button','go','구글로 로그인');b.type='button';b.onclick=function(){b.disabled=true;eb.textContent='구글로 이동하는 중이에요…';
+if(!(window.crypto&&crypto.subtle)){eb.textContent='이 브라우저에서는 로그인할 수 없어요.';return;}
+var r=new Uint8Array(48);crypto.getRandomValues(r);var v=b64u(r);crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(d){S.v=v;put(S);
+location.href=SB+'/auth/v1/authorize?provider=google&code_challenge='+b64u(d)+'&code_challenge_method=s256&redirect_to='+encodeURIComponent(location.origin+location.pathname);});};
+show(el('p','app','오늘의 주차'),el('h1',null,'AI 비서를 연결하려면 로그인해 주세요'),el('p',null,'주차 앱에서 쓰는 구글 계정으로 로그인하면 돼요.'),b,eb);}
+
+function ask(tok){req('GET','/auth/v1/oauth/authorizations/'+encodeURIComponent(S.aid),tok).then(function(d){
+if(d&&d.redirect_url&&!d.authorization_id){sessionStorage.removeItem(K);location.href=d.redirect_url;return;}
+var name=(d.client&&d.client.name)||'AI 앱',host='';try{host=new URL(d.redirect_uri).host;}catch(e){}
+var eb=el('p','err','');eb.setAttribute('role','alert');
+var ul=el('ul');['내 건물 주차 현황 보기','내 메모 보기','내 메모 적기 · 고치기 · 지우기'].forEach(function(t){ul.append(el('li',null,t));});
+var ok=el('button','go','허용');ok.type='button';var no=el('button','no','거절');no.type='button';
+function act(a){ok.disabled=no.disabled=true;eb.textContent='';req('POST','/auth/v1/oauth/authorizations/'+encodeURIComponent(S.aid)+'/consent',tok,{action:a}).then(function(r){sessionStorage.removeItem(K);if(r&&r.redirect_url)location.href=r.redirect_url;else fail('돌아갈 주소를 받지 못했어요.');},function(){ok.disabled=no.disabled=false;eb.textContent='처리하지 못했어요. 다시 눌러 주세요.';});}
+ok.onclick=function(){act('approve');};no.onclick=function(){act('deny');};
+show(el('p','app','오늘의 주차'),el('h1',null,name+'가 내 주차 정보에 연결하려고 해요'),el('p',null,'허용하면 '+name+'가 아래 일을 할 수 있어요.'),ul,
+el('p','who','로그인한 계정: '+((d.user&&d.user.email)||'구글 계정')+(host?' · 연결 대상: '+host:'')),ok,no,eb,el('p','sm','내가 요청한 연결이 아니면 거절을 눌러 주세요. 연결은 나중에 AI 앱 설정에서 끊을 수 있어요.'));
+},function(e){if(e.status===401||e.status===403){S.t='';put(S);login('로그인이 필요해요.');}else fail(e.status===404||e.status===400?'연결 요청이 끝났거나 시간이 지났어요.':'서버에 연결하지 못했어요.');});}
+
+function start(tok){req('GET','/auth/v1/user',tok).then(function(u){if(!u||u.is_anonymous){S.t='';put(S);login('구글로 로그인한 계정만 연결할 수 있어요.');}else ask(tok);},function(){S.t='';put(S);login('');});}
+
+if(oerr){login(oerr==='access_denied'?'구글에서 취소했어요.':'로그인하지 못했어요. 다시 눌러 주세요.');}
+else if(code&&S.v){var v=S.v;delete S.v;put(S);req('POST','/auth/v1/token?grant_type=pkce',null,{auth_code:code,code_verifier:v}).then(function(j){S.t=j.access_token;put(S);start(S.t);},function(){login('로그인하지 못했어요. 다시 눌러 주세요.');});}
+else if(S.t)start(S.t);
+else login('');
+})();
+</script></body></html>
