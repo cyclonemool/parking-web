@@ -1280,6 +1280,10 @@ if(scr==='home'||scr==='tmp')render();},function(){AIBUSY=false;});}
 function aiCopy(t){function fb(){var a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();toast(ok?'주소를 복사했어요':'복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.');}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('주소를 복사했어요');},fb);else fb();}
 var AICHAT='https://claude.ai/new?q='+encodeURIComponent('오늘의 주차에 메모해 줘: '),AISET='https://claude.ai/customize/connectors';
+var AISAY='오늘의 주차에 메모해 줘: ';
+/* 폰 앱: 클로드 앱을 바로 열어요. 앱이 주소를 못 받으면 앱만 열고, 할 말은 복사해 둬요. 앱이 없으면 웹으로. */
+function aiOpen(){var P=bgP();if(!APPNO||!P||!P.openApp){openOut(AICHAT);return;}
+P.openApp({pkg:'com.anthropic.claude',url:AICHAT}).then(function(r){var h=r&&r.how;if(h==='none')openOut(AICHAT);else if(h==='app'){try{navigator.clipboard.writeText(AISAY);}catch(e){}toast('클로드에서 "오늘의 주차에 메모해 줘"라고 말해 주세요');}},aiOpen);}
 function openOut(u){var a=el('a');a.href=u;a.target='_blank';a.rel='noopener';a.style.display='none';document.body.append(a);a.click();setTimeout(function(){a.remove();},500);}
 function aiBox(){var on=aiOn(),g=grp('AI 비서 연결 (시험)');
 if(!on){g.append(el('p','msg','클로드나 챗GPT에 이 앱을 연결하면 "12가 3456 옆에 댔어, 8시에 나간대"처럼 말로 메모를 넣고, 주차 현황도 물어볼 수 있어요.'),el('p','msg','켜면 내 메모(차 번호·시간·전화·사는 곳)가 서버에 나만 보게 저장돼요. 끄면 서버에서 지워져요.'));
@@ -1287,7 +1291,7 @@ var eb=el('p','msg err');eb.setAttribute('role','alert');g.append(btn('btn','연
 var ub=el('div','aiurl',S.ai.url);ub.setAttribute('aria-label','내 연결 주소');g.append(el('p','msg','아래 주소를 AI 앱에 한 번 붙여 넣으면 돼요.'),ub,btn('btn','주소 복사하고 클로드 열기',function(){aiCopy(S.ai.url);setTimeout(function(){openOut(AISET);},350);}),btn('btn2','주소만 복사',function(){aiCopy(S.ai.url);}));
 var w=el('p','msg','이 주소를 아는 사람은 내 메모를 보고 고칠 수 있어요. 남에게 보여 주지 마세요.');w.style.color='#C4353A';g.append(w);
 var st=el('ol','aisteps');[['클로드','위 버튼을 누르면 주소가 복사되고 클로드의 커넥터 화면이 열려요. "사용자 정의 커넥터 추가"를 눌러 주소를 붙여 넣어요. 처음 한 번만 하면 돼요.'],['챗GPT','웹에서 플러그인 → + → "사용자 정의 MCP 서버 추가"에 주소를 넣고, 인증은 "없음"을 골라요. 요금제에 따라 안 될 수 있어요.'],['말로 시키기','"오늘의 주차에 12가 3456, 8시 출차로 메모해 줘"처럼 말해요.']].forEach(function(x){var li=el('li');li.append(el('b',null,x[0]),document.createTextNode(' '+x[1]));st.append(li);});g.append(st);
-g.append(btn('btn2','클로드에서 말하기',function(){openOut(AICHAT);}));
+g.append(btn('btn2','클로드에서 말하기',aiOpen));
 g.append(swRow('홈에 보이기','홈에 "AI 비서로 메모하기" 줄을 보여요. 누르면 클로드가 열려요',S.ai.home!==false,function(v){S.ai.home=v;save();}));
 g.append(btn('btn2','주소 새로 만들기',function(){confirmBox('주소를 새로 만들까요?','지금 주소는 더 못 써요. AI 앱에 새 주소를 다시 넣어야 해요.','새로 만들기',function(){sbRpcT('ai_link_create',{}).then(function(t){S.ai.url=SB.url+'/functions/v1/ai/'+t;save();toast('새 주소를 만들었어요');render();},function(){toast('만들지 못했어요. 다시 눌러 주세요.');});});}));
 g.append(btn('btn2','연결 끊기',function(){confirmBox('AI 비서 연결을 끊을까요?',S.acc&&S.acc.email?'주소가 꺼져요. 메모는 구글 계정에 그대로 저장돼 있어요.':'주소가 꺼지고 서버에 올라간 내 메모가 지워져요. 이 폰의 메모는 그대로 남아요.','연결 끊기',function(){sbRpcT('ai_link_off',{}).then(function(){S.ai={on:false};AISIG=null;save();toast('연결을 끊었어요');render();},function(){toast('끊지 못했어요. 다시 눌러 주세요.');});});}));
@@ -1447,7 +1451,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr=S&&S.me&&S.acc&&S.acc.email?'home':'splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-23 09:55';
+var BUILD='12-24 00:21';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -1539,7 +1543,7 @@ if(LITE)return;/* 가벼운 판 1차: 주차만 */
 view.append(el('h2','ptitle','우리 건물 생활'));
 var g3=grp('자주 쓰는 메뉴');g3.classList.add('calm');g3.append(quickMenu());
 var un=unread();if(un.length)g3.append(crow('새 공지 '+un.length+'건',un[0].title,function(){if(un.length===1){NV=un[0].id;go('nview');}else go('notice');},{tint:true,icon:QI.bell}));
-if(aiOn()&&S.ai.home!==false)g3.append(crow('AI 비서로 메모하기','누르면 클로드가 열려요',function(){openOut(AICHAT);}));var rr0=rcRow();if(rr0)g3.append(rr0);var fr=feeRow();if(fr)g3.append(fr);
+if(aiOn()&&S.ai.home!==false)g3.append(crow('AI 비서로 메모하기','누르면 클로드가 열려요',aiOpen));var rr0=rcRow();if(rr0)g3.append(rr0);var fr=feeRow();if(fr)g3.append(fr);
 var pt=pTodo();if(pt.length)g3.append(crow('투표가 진행 중이에요',pt[0].title,function(){PW2=null;go('poll');},{tint:true,icon:QI.vote}));
 var nh=S.helps.filter(function(h){return newC(h);});if(nh.length)g3.append(crow('새 댓글 '+newCAll()+'개',nh[0].title,function(){if(nh.length===1){HV=nh[0].id;HR='';go('hview');}else go('help');},{tint:true,icon:QI.heart}));
 var ru=S.reqs.filter(function(r){return r.by==='me'&&r.upd;});if(ru.length)g3.append(crow('민원에 새 소식이 있어요',ru[0].title+' · '+RST[ru[0].status][0],function(){go('req');},{tint:true,icon:QI.chat}));
