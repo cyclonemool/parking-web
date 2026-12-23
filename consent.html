@@ -63,6 +63,8 @@ function start(tok){req('GET','/auth/v1/user',tok).then(function(u){if(!u||u.is_
 if(oerr){login(oerr==='access_denied'?'구글에서 취소했어요.':'로그인하지 못했어요. 다시 눌러 주세요.');}
 else if(code&&S.v){var v=S.v;delete S.v;put(S);req('POST','/auth/v1/token?grant_type=pkce',null,{auth_code:code,code_verifier:v}).then(function(j){S.t=j.access_token;put(S);start(S.t);},function(){login('로그인하지 못했어요. 다시 눌러 주세요.');});}
 else if(S.t)start(S.t);
-else login('');
+else{var at='';try{var a=JSON.parse(localStorage.getItem('parking-sb-auth')||'null');if(a&&a.at&&a.exp>Date.now()+60000)at=a.at;}catch(e){}
+/* 같은 브라우저의 주차 앱에 이미 구글로 로그인돼 있으면 다시 묻지 않아요(읽기만 하고 앱의 로그인은 건드리지 않아요). */
+if(at)req('GET','/auth/v1/user',at).then(function(u){if(u&&u.id&&!u.is_anonymous){S.t=at;put(S);ask(at);}else login('');},function(){login('');});else login('');}
 })();
 </script></body></html>
