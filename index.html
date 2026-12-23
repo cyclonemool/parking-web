@@ -1285,6 +1285,14 @@ var AISAY='오늘의 주차에 메모해 줘: ';
 function aiOpen(){var P=bgP();if(!APPNO||!P||!P.openApp){openOut(AICHAT);return;}
 P.openApp({pkg:'com.anthropic.claude',url:AICHAT}).then(function(r){var h=r&&r.how;if(h==='none')openOut(AICHAT);else if(h==='app'){try{navigator.clipboard.writeText(AISAY);}catch(e){}toast('클로드에서 "오늘의 주차에 메모해 줘"라고 말해 주세요');}},aiOpen);}
 function openOut(u){var a=el('a');a.href=u;a.target='_blank';a.rel='noopener';a.style.display='none';document.body.append(a);a.click();setTimeout(function(){a.remove();},500);}
+var AICID='948de69d-fe7f-4ca7-8866-b992f047b6aa';
+/* 로그인 방식 연결: 비밀 주소 없이, AI 앱에서 구글로 로그인하고 허용을 누르면 연결돼요. */
+function aiLoginBox(){var AIFN=SB.url+'/functions/v1/ai',g=grp('AI 비서 연결 · 로그인 방식');
+if(!(S.acc&&S.acc.email)){g.append(el('p','msg','구글로 로그인하면 클로드에 이 앱을 연결할 수 있어요. 위의 "구글 로그인"을 먼저 해 주세요.'));return g;}
+var u=el('div','aiurl',AIFN);u.setAttribute('aria-label','연결 주소');var c=el('div','aiurl',AICID);c.setAttribute('aria-label','클라이언트 ID');
+g.append(el('p','msg','이 주소는 비밀이 아니에요. 연결할 때 구글 로그인으로 본인인지 확인해요.'),el('p','msg','연결 주소'),u,btn('btn2','주소 복사',function(){aiCopy(AIFN);}),el('p','msg','클라이언트 ID'),c,btn('btn2','ID 복사',function(){aiCopy(AICID);}));
+var ol=el('ol','aist');['클로드 설정 → 커넥터 → 사용자 지정 커넥터 추가 (PC가 편해요)','연결 주소를 붙여 넣기','로그인 방식에서 OAuth → "내 OAuth 클라이언트"를 고르고 클라이언트 ID 붙여 넣기','구글로 로그인하고 "허용" 누르기'].forEach(function(t){ol.append(el('li',null,t));});
+g.append(ol);return g;}
 function aiBox(){var on=aiOn(),g=grp('AI 비서 연결 (시험)');
 if(!on){g.append(el('p','msg','클로드나 챗GPT에 이 앱을 연결하면 "12가 3456 옆에 댔어, 8시에 나간대"처럼 말로 메모를 넣고, 주차 현황도 물어볼 수 있어요.'),el('p','msg','켜면 내 메모(차 번호·시간·전화·사는 곳)가 서버에 나만 보게 저장돼요. 끄면 서버에서 지워져요.'));
 var eb=el('p','msg err');eb.setAttribute('role','alert');g.append(btn('btn','연결 주소 만들기',function(){if(!S.sb||!S.sb.on){eb.textContent='서버와 연결된 뒤에 만들 수 있어요. 잠시 뒤 다시 눌러 주세요.';return;}sbRpcT('ai_link_create',{}).then(function(t){S.ai={on:true,url:SB.url+'/functions/v1/ai/'+t,home:true};ms().dirty=true;AISIG=JSON.stringify(aiBundle());save();aiPush();toast('연결 주소를 만들었어요');render();},function(){eb.textContent='만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';});}),eb);return g;}
@@ -1451,7 +1459,7 @@ bx.append(btn('btn2','거절',function(){dec(false);}),btn('btn','허락',functi
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sbSchedule(300,true);});
 setInterval(function(){if(!document.hidden)sbSync(true);},60000);
 var scr=S&&S.me&&S.acc&&S.acc.email?'home':'splash',step=0,D=null,editing=false,flash='',armed=false,tm=null;
-var BUILD='12-24 00:21';
+var BUILD='12-24 00:52';
 var APPNO='';
 function buildLabel(){return APPNO?('빌드 '+APPNO):(BUILD==='dev'?'':'웹 '+BUILD);}
 var VHOLD=true; // 거주 인증 보류: true면 위치 인증 없이 가입하고 바로 써요. 다시 켜려면 false로 바꾸고 서버의 verify_on()도 true로 바꿔요.
@@ -2581,7 +2589,7 @@ ag.append(swRow('도착하면 목소리로 알려 주기','어디에 대면 좋�
 if(S.auto&&S.me.home){ag.append(swRow('앱을 닫아도 자동 입차','도착하면 알림을 보내요',!!S.autoBg,function(v){S.autoBg=v;S.bgStat=v?'wait':'off';save();render();bgApply(v).then(function(){save();if(scr==='me')render();});}));
 ag.append(el('p','msg'+(S.autoBg&&S.bgStat&&S.bgStat!=='ok'&&S.bgStat!=='wait'?' err':''),!S.autoBg?'켜면 위치 권한을 \"항상 허용\"으로 요청해요. 앱을 열지 않아도 도착을 알아채고 알림을 보내요.':S.bgStat==='wait'?'권한을 확인하는 중이에요…':(BGMSG[S.bgStat]||'')));}
 var eg=grp('119·112 전화 버튼');eg.append(swRow('119·112 바로 걸기','켜면 위험 알림 화면의 버튼이 전화로 이어져요',!!S.sosOn,function(v){S.sosOn=v;save();toast(v?'119·112 전화 버튼을 켰어요':'119·112 전화 버튼을 껐어요');}));
-view.append(ag,eg,gBox(),aiBox(),officeBox(),floorBox());
+view.append(ag,eg,gBox(),aiLoginBox(),aiBox(),officeBox(),floorBox());
 if(S.role==='manager')view.append(featBox());
 var dg=grp('개발자 테스트'),dv=S.dev||{on:false,code:''};dg.append(swRow('테스트 건물에서 쓰기','켜면 실제 이웃에게 내 차가 안 보여요',!!dv.on,function(v){S.dev={on:v,code:dv.code||Math.random().toString(36).slice(2,8)};save();sbSchedule(0,true);render();}));
 var dg0=dg.children.length;dg.append(el('div','lab','자동 입차·알림 시험'));
